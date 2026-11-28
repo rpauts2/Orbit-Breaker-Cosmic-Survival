@@ -1,0 +1,52 @@
+# ORBIT BREAKER: Cosmic Survival
+
+A fast, responsive orbital-survival arcade game built for desktop and mobile browsers.
+
+## Play
+
+Open `index.html` through a local HTTP server or host the repository with GitHub Pages.
+
+- **Click / tap / Space / Arrow Up** — switch between the inner and outer orbit.
+- **Escape / P** — pause or resume.
+- Collect cyan energy shards, avoid hazards, and beat your best score.
+
+## Current build
+
+- Lightweight Canvas 2D rendering; no external game engine or runtime dependencies.
+- Responsive desktop landscape and mobile portrait/landscape layouts.
+- Endless survival loop with escalating orbital speed and hazard density.
+- Three hazard silhouettes, collectible shards, particles, screen shake and reactor effects.
+- Local best score, run count and earned shard credits.
+- Pause/resume, visibility pause and restart flow.
+- CrazyGames HTML5 SDK v3 initialization, gameplay lifecycle calls and guarded midgame-ad integration.
+- Local browser fallback when CrazyGames SDK is unavailable.
+
+## Run locally
+
+Use any static HTTP server. For example, with Python installed:
+
+```bash
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000`.
+
+The CrazyGames SDK recognizes localhost as its local development environment. Ads are simulated/disabled there; final ad behaviour must be checked in the CrazyGames preview tool.
+
+## Project structure
+
+- `index.html` — game shell and CrazyGames SDK loader.
+- `styles.css` — responsive UI and visual theme.
+- `game.js` — rendering, game loop, input, progression, persistence and SDK adapter.
+- `CRAZYGAMES_SUBMISSION.md` — submission metadata and QA checklist.
+- `assets/` — original vector artwork and store artwork sources.
+
+## SDK
+
+The game loads the official CrazyGames HTML5 SDK v3 from the CrazyGames CDN. SDK calls are guarded and skipped when the SDK is unavailable or reports a disabled environment. Midgame ads are requested only at a natural end-of-run break after at least three minutes of cumulative active play in the current session. Ad failures do not block the game.
+
+Official docs: https://docs.crazygames.com/sdk/intro/
+
+## Status
+
+Prototype in active development. Gameplay, SDK behaviour, browser compatibility, mobile ergonomics and submission assets still require a full test pass before submission.
