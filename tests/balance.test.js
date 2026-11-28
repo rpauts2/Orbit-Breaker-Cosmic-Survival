@@ -18,7 +18,7 @@ test('sector progression increases duration, hazard pressure and speed gradually
 });
 
 test('late-sector obstacle interval has a hard floor after random variation', () => {
-  assert.match(source, /state\.spawn=Math\.max\(\.56,\(\(1\.18-state\.elapsed\*\.009\)\/Math\.sqrt\(state\.challenge\?\.hazard\|\|1\)\)\*rand\(\.78,1\.18\)\)\)/);
+  assert.ok(source.includes('state.spawn=Math.max(.56,((1.18-state.elapsed*.009)/Math.sqrt(state.challenge?.hazard||1))*rand(.78,1.18))'), 'spawn interval must be clamped after random variation');
   const delay = (elapsed, hazard, variation) => Math.max(.56, ((1.18 - elapsed * .009) / Math.sqrt(hazard)) * variation);
   assert.equal(delay(60, 1.62, .78), .56);
   assert.equal(delay(60, 1.62, 1.18), .56);
