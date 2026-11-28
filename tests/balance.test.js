@@ -21,7 +21,7 @@ test('late-sector obstacle interval has a hard floor after random variation', ()
   assert.ok(source.includes('state.spawn=Math.max(.56,((1.18-state.elapsed*.009)/Math.sqrt(state.challenge?.hazard||1))*rand(.78,1.18))'), 'spawn interval must be clamped after random variation');
   const delay = (elapsed, hazard, variation) => Math.max(.56, ((1.18 - elapsed * .009) / Math.sqrt(hazard)) * variation);
   assert.equal(delay(60, 1.62, .78), .56);
-  assert.equal(delay(60, 1.62, 1.18), .56);
+  assert.ok(delay(60, 1.62, 1.18) > .56, 'random variation may lengthen, but never shorten, the minimum interval');
   assert.ok(delay(0, .82, .78) > .56, 'opening sector should retain breathing room');
 });
 
