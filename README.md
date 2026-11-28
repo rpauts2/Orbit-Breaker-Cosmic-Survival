@@ -15,6 +15,8 @@ Open `index.html` through a local HTTP server or host the repository with GitHub
 - Lightweight Canvas 2D rendering; no external game engine or runtime dependencies.
 - Responsive desktop landscape and mobile portrait/landscape layouts.
 - Endless survival loop with escalating orbital speed and hazard density.
+- 12 handcrafted sector trials with progressive objectives and persistent unlocks.
+- Earnable hangar cosmetics: four ship signatures purchased with collected credits.
 - Three hazard silhouettes, collectible shards, particles, screen shake and reactor effects.
 - Local best score, run count and earned shard credits.
 - Pause/resume, visibility pause and restart flow.
