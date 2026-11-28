@@ -1,0 +1,130 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const source = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
+
+function createRuntime() {
+  let now = 1000;
+  let nextFrame = null;
+  const elements = new Map();
+
+  class Element {
+    constructor(id) {
+      this.id = id;
+      this.hidden = false;
+      this.disabled = false;
+      this.textContent = '';
+      this.innerHTML = '';
+      this.style = {};
+      this.children = [];
+      this.listeners = {};
+      this.classList = {
+        values: new Set(),
+        toggle(name, force) {
+          const enabled = force === undefined ? !this.values.has(name) : force;
+          if (enabled) this.values.add(name);
+          else this.values.delete(name);
+          return enabled;
+        },
+        add(name) { this.values.add(name); },
+        remove(name) { this.values.delete(name); },
+        contains(name) { return this.values.has(name); }
+      };
+      this.parentElement = { childNodes: [{ textContent: '' }] };
+    }
+    addEventListener(name, callback) { this.listeners[name] = callback; }
+    append(...items) { this.children.push(...items); }
+    appendChild(item) { this.children.push(item); return item; }
+    click() {
+      if (this.disabled) return;
+      if (typeof this.onclick === 'function') this.onclick();
+      this.listeners.click?.({ type: 'click', target: this });
+    }
+  }
+
+  const context = new Proxy({}, {
+    get(target, key) {
+      if (key === 'createRadialGradient') return () => ({ addColorStop() {} });
+      if (!(key in target)) target[key] = () => {};
+      return target[key];
+    },
+    set(target, key, value) { target[key] = value; return true; }
+  });
+  const canvas = new Element('game');
+  canvas.getContext = () => context;
+  const document = {
+    hidden: false,
+    body: new Element('body'),
+    getElementById(id) {
+      if (!elements.has(id)) elements.set(id, id === 'game' ? canvas : new Element(id));
+      return elements.get(id);
+    },
+    addEventListener(name, callback) { this.listeners ??= {}; this.listeners[name] = callback; }
+  };
+  const window = {
+    addEventListener(name, callback) { this.listeners ??= {}; this.listeners[name] = callback; }
+  };
+  const localStorage = {};
+  const sandbox = {
+    document, window, localStorage,
+    innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1,
+    performance: { now: () => now },
+    requestAnimationFrame(callback) { nextFrame = callback; return 1; },
+    console: { info() {}, warn() {} },
+    Math, JSON, Number, String, Array, Object, Set,
+    AudioContext: undefined
+  };
+  vm.runInNewContext(source, sandbox, { timeout: 1000 });
+
+  return {
+    elements, document, window, localStorage,
+    tick(milliseconds = 16) {
+      now += milliseconds;
+      assert.equal(typeof nextFrame, 'function', 'animation frame should be scheduled');
+      const callback = nextFrame;
+      nextFrame = null;
+      callback(now);
+    }
+  };
+}
+
+test('game boots and runs animation frames without browser runtime exceptions', () => {
+  const runtime = createRuntime();
+  runtime.tick();
+  runtime.elements.get('playBtn').click();
+  for (let i = 0; i < 180; i++) runtime.tick(16);
+  assert.equal(runtime.elements.get('hudScreen').classList.contains('active'), true);
+  assert.ok(Number(runtime.elements.get('scoreNow').textContent) > 0);
+});
+
+test('challenge screen renders all sectors and starts an unlocked trial', () => {
+  const runtime = createRuntime();
+  runtime.elements.get('challengesBtn').click();
+  const grid = runtime.elements.get('challengeGrid');
+  assert.equal(grid.children.length, 12);
+  assert.equal(grid.children[0].disabled, false);
+  assert.equal(grid.children[1].disabled, true);
+  grid.children[0].click();
+  assert.equal(runtime.elements.get('hudScreen').classList.contains('active'), true);
+  assert.match(runtime.elements.get('runShards').parentElement.childNodes[0].textContent, /SHARDS \/ 1/);
+});
+
+test('pause, resume and return-to-menu transitions execute cleanly', () => {
+  const runtime = createRuntime();
+  runtime.elements.get('playBtn').click();
+  runtime.elements.get('pauseBtn').click();
+  assert.equal(runtime.elements.get('pauseScreen').classList.contains('active'), true);
+  runtime.elements.get('resumeBtn').click();
+  assert.equal(runtime.elements.get('hudScreen').classList.contains('active'), true);
+  runtime.elements.get('pauseBtn').click();
+  runtime.elements.get('homePause').click();
+  assert.equal(runtime.elements.get('homeScreen').classList.contains('active'), true);
+});
+
+test('switching orbits does not grant repeatable collision invulnerability', () => {
+  assert.doesNotMatch(source, /state\.invuln\s*=\s*Math\.max\(state\.invuln\s*,\s*\.12\)/);
+  assert.match(source, /state\.invuln=1\.2/);
+});
