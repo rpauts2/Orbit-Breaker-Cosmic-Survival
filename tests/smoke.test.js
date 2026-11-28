@@ -24,7 +24,7 @@ test('all UI hooks referenced by the game exist in HTML', () => {
 
 test('core gameplay and SDK lifecycle handlers are present', () => {
   const js = read('game.js');
-  for (const token of ['function start()', 'function pause()', 'function resume()', 'function finish()', 'function switchLane()', 'function spawnObstacle()', 'function spawnPickup()', 'initializeSDK()', 'requestAd(\'midgame\'', "sdkCall('gameplayStart')", "sdkCall('gameplayStop')"]) {
+  for (const token of ['function start(', 'function pause()', 'function resume()', 'function finish(', 'function switchLane()', 'function spawnObstacle()', 'function spawnPickup()', 'initializeSDK()', 'requestAd(\'midgame\'', "sdkCall('gameplayStart')", "sdkCall('gameplayStop')"]) {
     assert.ok(js.includes(token), 'Missing implementation: ' + token);
   }
 });
