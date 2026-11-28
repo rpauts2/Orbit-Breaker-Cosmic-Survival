@@ -1,6 +1,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d',{alpha:false});
 const screens=['homeScreen','howScreen','challengeScreen','shopScreen','hudScreen','pauseScreen','overScreen'];
+const storedNumber=(key,fallback=0)=>{const value=Number(localStorage[key]??fallback);return Number.isFinite(value)&&value>=0?value:fallback};
 const challenges=[
 {name:'FIRST CONTACT',duration:22,shards:1,hazard:.82,speed:.82,pattern:'mixed'},
 {name:'SHARD RUNNER',duration:28,shards:2,hazard:.88,speed:.88,pattern:'mixed'},
@@ -17,7 +18,6 @@ const challenges=[
 ];
 const state={sdkReady:false,adPending:false,ownedSkins:(()=>{try{return JSON.parse(localStorage.obOwnedSkins||'[\"cyan\"]')}catch{return ['cyan']}})(),shipSkin:localStorage.obShipSkin||'cyan',mode:'home',time:0,last:0,angle:-Math.PI/2,lane:0,speed:1.55,score:0,shards:0,runShards:0,best:storedNumber('obBest'),runs:Math.floor(storedNumber('obRuns')),credits:Math.floor(storedNumber('obCredits')),obstacles:[],pickups:[],particles:[],stars:[],shake:0,spawn:0,pickupSpawn:0,elapsed:0,sessionSeconds:0,level:1,challengeIndex:null,challenge:null,challengeWon:false,muted:false,raf:0,invuln:0};
 let W=innerWidth,H=innerHeight,DPR=1,cx=0,cy=0,base=0,innerR=0,outerR=0;
-const storedNumber=(key,fallback=0)=>{const value=Number(localStorage[key]??fallback);return Number.isFinite(value)&&value>=0?value:fallback};
 const TAU=Math.PI*2,rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*DPR);canvas.height=Math.floor(H*DPR);canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0);cx=W/2;cy=H/2;const s=Math.min(W,H);base=s*.205;innerR=base*.79;outerR=base*1.27;makeStars()}
 function makeStars(){state.stars=Array.from({length:Math.floor(W*H/8500)},()=>({x:Math.random()*W,y:Math.random()*H,r:rand(.35,1.5),a:rand(.15,.7),p:rand(0,TAU)}))}
