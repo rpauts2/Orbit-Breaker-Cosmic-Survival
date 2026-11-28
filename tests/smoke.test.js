@@ -48,3 +48,13 @@ test('submission pack contains listing metadata and QA gates', () => {
     assert.ok(doc.includes(token), 'Missing submission field: ' + token);
   }
 });
+
+test('twelve progressive sector trials are wired to the challenge screen', () => {
+  const html = read('index.html');
+  const js = read('game.js');
+  assert.match(html, /id="challengeScreen"/);
+  assert.match(html, /id="challengeGrid"/);
+  assert.match(js, /const challenges=\[/);
+  assert.equal((js.match(/duration:/g) || []).length, 12);
+  assert.match(js, /finish\(state\.shards>=state\.challenge\.shards\)/);
+});
