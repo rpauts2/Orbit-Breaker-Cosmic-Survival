@@ -38,6 +38,8 @@
 - Title treatment: ORBIT BREAKER.
 - No platform logos, fake ratings, watermarks or extra promotional copy.
 
+The repository contains editable SVG cover masters at all three target dimensions. Use `tools/export-covers.html` to export the final PNG files before uploading. The preview videos are intentionally not fabricated; capture them from the final tested game build.
+
 ## Preview videos
 
 Create only from the actual playable build after QA. Recommended length: 15–20 seconds. Start with a clear view of the game, show orbit switching, a close hazard dodge, shard collection and a short run-ending moment. Produce separate landscape and portrait captures. Do not use a mockup or an unplayable animation as gameplay footage.
