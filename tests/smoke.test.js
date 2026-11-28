@@ -68,3 +68,9 @@ test('cosmetic hangar has four earnable persistent ship signatures', () => {
   assert.match(js, /localStorage\.obOwnedSkins/);
   assert.match(js, /localStorage\.obShipSkin/);
 });
+
+test('short mobile viewports are not clipped by a fixed app minimum height', () => {
+  const css = read('styles.css');
+  assert.match(css, /#app\{[^}]*min-height:0/);
+  assert.match(css, /@media\(orientation:landscape\) and \(max-height:520px\)/);
+});
