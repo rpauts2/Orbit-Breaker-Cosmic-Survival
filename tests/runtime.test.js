@@ -35,7 +35,8 @@ function createRuntime() {
       };
       this.parentElement = { childNodes: [{ textContent: '' }] };
     }
-    set innerHTML(value) { this._innerHTML = value; if (value === '') this.children = []; }\n    get innerHTML() { return this._innerHTML; }\n    addEventListener(name, callback) { this.listeners[name] = callback; }
+    set innerHTML(value) { this._innerHTML = value; if (value === '') this.children = []; }\n    get innerHTML() { return this._innerHTML; }
+    addEventListener(name, callback) { this.listeners[name] = callback; }
     append(...items) { this.children.push(...items); }
     appendChild(item) { this.children.push(item); return item; }
     click() {
