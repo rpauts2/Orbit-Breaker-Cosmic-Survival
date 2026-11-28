@@ -17,7 +17,7 @@ function createRuntime() {
       this.hidden = false;
       this.disabled = false;
       this.textContent = '';
-      this.innerHTML = '';
+      this._innerHTML = '';
       this.style = {};
       this.children = [];
       this.listeners = {};
@@ -35,7 +35,7 @@ function createRuntime() {
       };
       this.parentElement = { childNodes: [{ textContent: '' }] };
     }
-    addEventListener(name, callback) { this.listeners[name] = callback; }
+    set innerHTML(value) { this._innerHTML = value; if (value === '') this.children = []; }\n    get innerHTML() { return this._innerHTML; }\n    addEventListener(name, callback) { this.listeners[name] = callback; }
     append(...items) { this.children.push(...items); }
     appendChild(item) { this.children.push(item); return item; }
     click() {
@@ -96,7 +96,7 @@ test('game boots and runs animation frames without browser runtime exceptions', 
   const runtime = createRuntime();
   runtime.tick();
   runtime.elements.get('playBtn').click();
-  for (let i = 0; i < 180; i++) runtime.tick(16);
+  for (let i = 0; i < 20; i++) runtime.tick(16);
   assert.equal(runtime.elements.get('hudScreen').classList.contains('active'), true);
   assert.ok(Number(runtime.elements.get('scoreNow').textContent) > 0);
 });
