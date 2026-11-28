@@ -1,0 +1,43 @@
+# CrazyGames submission pack
+
+## Listing metadata
+
+- **Game title:** Orbit Breaker: Cosmic Survival
+- **Category:** Arcade
+- **Tags:** Arcade, Skill, Space, Survival, One Button
+- **Description:** Orbit Breaker is a fast-paced orbital survival game. Switch between two gravity rings, dodge deadly laser gates, collect energy shards, and push your reactor run to the limit. Unlock ships, master challenge stages, and beat your best score.
+- **Controls:** Mouse click / Tap / Space / Arrow Up: switch orbit. Escape / P: pause.
+- **Mobile orientation:** Both. Responsive layout supports portrait and landscape.
+- **Tools used:** ChatGPT, GitHub, original Canvas-generated visuals and vector artwork, CrazyGames HTML5 SDK v3.
+- **External services:** CrazyGames SDK only. No external login, multiplayer, third-party advertising or IAP.
+
+## Upload checklist
+
+- [ ] Verify first download is below 50 MB.
+- [ ] Verify total upload is below 250 MB.
+- [ ] Confirm the ZIP contains one root `index.html` and all referenced files.
+- [ ] Test desktop Chrome, Firefox and Edge.
+- [ ] Test mobile Safari and Chrome, portrait and landscape.
+- [ ] Test mouse, touch, Space, Arrow Up, Escape and P.
+- [ ] Verify pause/resume and tab-switch pause.
+- [ ] Verify best score and credits persist after reload.
+- [ ] Verify SDK init and gameplayStart/gameplayStop in CrazyGames Preview.
+- [ ] Verify ads do not interrupt play, audio is muted only while an ad is playing, and unfilled/adblock errors do not softlock the game.
+- [ ] Verify no ad is requested before three minutes of cumulative active play.
+- [ ] Run CrazyGames QATool and resolve all blocking feedback.
+- [ ] Capture actual gameplay preview videos (MP4/MOV, max 20 seconds): landscape and portrait.
+- [ ] Export and verify cover images: 1920×1080, 800×1200 and 800×800.
+- [ ] Confirm all store art matches the submitted build.
+
+## Required cover artwork
+
+- 1920×1080 landscape.
+- 800×1200 portrait.
+- 800×800 square.
+- Show the reactor, two orbit rings, player ship and recognizable hazards.
+- Title treatment: ORBIT BREAKER.
+- No platform logos, fake ratings, watermarks or extra promotional copy.
+
+## Preview videos
+
+Create only from the actual playable build after QA. Recommended length: 15–20 seconds. Start with a clear view of the game, show orbit switching, a close hazard dodge, shard collection and a short run-ending moment. Produce separate landscape and portrait captures. Do not use a mockup or an unplayable animation as gameplay footage.
