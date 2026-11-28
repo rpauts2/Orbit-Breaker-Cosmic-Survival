@@ -58,3 +58,13 @@ test('twelve progressive sector trials are wired to the challenge screen', () =>
   assert.equal((js.match(/duration:/g) || []).length, 12);
   assert.match(js, /finish\(state\.shards>=state\.challenge\.shards\)/);
 });
+
+test('cosmetic hangar has four earnable persistent ship signatures', () => {
+  const html = read('index.html');
+  const js = read('game.js');
+  assert.match(html, /id="shopScreen"/);
+  assert.match(html, /id="shopGrid"/);
+  assert.equal((js.match(/cost:/g) || []).length, 4);
+  assert.match(js, /localStorage\.obOwnedSkins/);
+  assert.match(js, /localStorage\.obShipSkin/);
+});
