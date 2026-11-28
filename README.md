@@ -33,6 +33,8 @@ python -m http.server 8000
 
 Then open `http://localhost:8000`.
 
+To export store covers, open `tools/export-covers.html` from the downloaded project in a browser and download the three PNG files. The exporter rasterizes the original SVG artwork at the exact required dimensions.
+
 The CrazyGames SDK recognizes localhost as its local development environment. Ads are simulated/disabled there; final ad behaviour must be checked in the CrazyGames preview tool.
 
 ## Project structure
@@ -42,6 +44,7 @@ The CrazyGames SDK recognizes localhost as its local development environment. Ad
 - `game.js` — rendering, game loop, input, progression, persistence and SDK adapter.
 - `CRAZYGAMES_SUBMISSION.md` — submission metadata and QA checklist.
 - `assets/` — original vector artwork and store artwork sources.
+- `tools/export-covers.html` — browser-based exporter for the three required PNG cover sizes.
 
 ## SDK
 
