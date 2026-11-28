@@ -58,6 +58,7 @@ function createRuntime() {
   const document = {
     hidden: false,
     body: new Element('body'),
+    createElement(tag) { return new Element(tag); },
     getElementById(id) {
       if (!elements.has(id)) elements.set(id, id === 'game' ? canvas : new Element(id));
       return elements.get(id);
