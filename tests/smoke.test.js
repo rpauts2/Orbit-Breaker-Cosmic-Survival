@@ -1,0 +1,50 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+
+test('HTML loads the game, styles and official CrazyGames SDK v3', () => {
+  const html = read('index.html');
+  assert.match(html, /crazygames-sdk-v3\.js/);
+  assert.match(html, /styles\.css/);
+  assert.match(html, /game\.js/);
+  assert.match(html, /id="game"/);
+});
+
+test('all UI hooks referenced by the game exist in HTML', () => {
+  const html = read('index.html');
+  const js = read('game.js');
+  const ids = [...js.matchAll(/\$\('([^']+)'\)/g)].map(match => match[1]);
+  for (const id of new Set(ids)) {
+    assert.ok(html.includes('id="' + id + '"'), 'Missing HTML element #' + id);
+  }
+});
+
+test('core gameplay and SDK lifecycle handlers are present', () => {
+  const js = read('game.js');
+  for (const token of ['function start()', 'function pause()', 'function resume()', 'function finish()', 'function switchLane()', 'function spawnObstacle()', 'function spawnPickup()', 'initializeSDK()', 'requestAd(\'midgame\'', "sdkCall('gameplayStart')", "sdkCall('gameplayStop')"]) {
+    assert.ok(js.includes(token), 'Missing implementation: ' + token);
+  }
+});
+
+test('all three original cover source files exist at their required dimensions', () => {
+  const specs = [
+    ['assets/covers/orbit-breaker-landscape.svg', '1920', '1080'],
+    ['assets/covers/orbit-breaker-portrait.svg', '800', '1200'],
+    ['assets/covers/orbit-breaker-square.svg', '800', '800']
+  ];
+  for (const [file, width, height] of specs) {
+    const svg = read(file);
+    assert.match(svg, new RegExp('width="' + width + '"'));
+    assert.match(svg, new RegExp('height="' + height + '"'));
+  }
+});
+
+test('submission pack contains listing metadata and QA gates', () => {
+  const doc = read('CRAZYGAMES_SUBMISSION.md');
+  for (const token of ['Category:', 'Tags:', 'Description:', 'Controls:', 'Mobile orientation:', 'QATool', 'Preview videos']) {
+    assert.ok(doc.includes(token), 'Missing submission field: ' + token);
+  }
+});
