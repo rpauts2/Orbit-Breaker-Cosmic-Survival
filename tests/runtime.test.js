@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
 
-function createRuntime() {
+function createRuntime(initialStorage = {}) {
   let now = 1000;
   let nextFrame = null;
   const elements = new Map();
@@ -70,7 +70,7 @@ function createRuntime() {
   const window = {
     addEventListener(name, callback) { this.listeners ??= {}; this.listeners[name] = callback; }
   };
-  const localStorage = {};
+  const localStorage = { ...initialStorage };
   const sandbox = {
     document, window, localStorage,
     innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1,
@@ -135,4 +135,38 @@ test('switching orbits does not grant repeatable collision invulnerability', () 
 test('hazard collision width follows the visible obstacle type and size', () => {
   assert.match(source, /const halfWidth=o\.type==='gate'\?o\.r\*1\.5:o\.type==='mine'\?o\.r:o\.r\*\.75/);
   assert.match(source, /Math\.asin\(Math\.min\(\.85,\(halfWidth\+8\)\/playerR\)\)/);
+});
+
+test('hangar purchases deduct credits and persist ownership and selection', () => {
+  const runtime = createRuntime({ obCredits: '120' });
+  runtime.elements.get('shopBtn').click();
+  let grid = runtime.elements.get('shopGrid');
+  const phantomButton = grid.children[2].children[3];
+  assert.equal(phantomButton.disabled, false);
+  phantomButton.click();
+  assert.equal(runtime.localStorage.obCredits, 60);
+  assert.deepEqual(JSON.parse(runtime.localStorage.obOwnedSkins), ['cyan', 'violet']);
+  assert.equal(runtime.localStorage.obShipSkin, 'violet');
+
+  const reloaded = createRuntime(runtime.localStorage);
+  reloaded.elements.get('shopBtn').click();
+  grid = reloaded.elements.get('shopGrid');
+  assert.equal(grid.children[2].children[3].textContent, 'EQUIPPED');
+  assert.equal(grid.children[2].children[3].disabled, true);
+});
+
+test('corrupt saved economy and unlock values fall back safely', () => {
+  const runtime = createRuntime({
+    obCredits: 'not-a-number',
+    obRuns: 'NaN',
+    obOwnedSkins: '{}',
+    obShipSkin: 'unknown',
+    obUnlocked: 'invalid'
+  });
+  runtime.elements.get('shopBtn').click();
+  assert.equal(runtime.elements.get('shopGrid').children[0].textContent, 'AVAILABLE CREDITS: 0');
+  runtime.elements.get('challengesBtn').click();
+  const grid = runtime.elements.get('challengeGrid');
+  assert.equal(grid.children[0].disabled, false);
+  assert.equal(grid.children[1].disabled, true);
 });
