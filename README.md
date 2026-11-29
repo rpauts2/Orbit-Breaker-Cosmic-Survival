@@ -25,9 +25,10 @@ Open `index.html` through a local HTTP server or host the repository with GitHub
 - Twelve distinct ship silhouettes with original Canvas flight geometry and matching SVG hangar previews.
 - Ion Surge event in Endless mode: a six-second shard rush with bonus scoring and a dedicated reactor-ring visual.
 - Reactor Zero final-sector boss: a unique reactor crown and three alternating-lane strikes, each telegraphed before becoming dangerous.
-- Local best score, run count and earned shard credits.
+- Local best score, run count and earned shard credits, migrated into CrazyGames Data Module when the platform SDK is available.
+- CrazyGames cloud saves for credits, ship ownership/selection, pilot XP, achievements, sector unlocks, best scores, daily contracts and visit streaks; legacy browser saves are migrated only when the corresponding cloud key is empty.
 - Pause/resume, visibility pause and restart flow.
-- CrazyGames HTML5 SDK v3 initialization, gameplay lifecycle calls and guarded midgame-ad integration. CrazyGames leaderboard score submission is wired behind an invitation/key gate; local builds never send scores without a valid portal key.
+- CrazyGames HTML5 SDK v3 initialization, gameplay lifecycle calls, Data Module cloud saves and guarded midgame-ad integration. CrazyGames leaderboard score submission is wired behind an invitation/key gate; local builds never send scores without a valid portal key.
 - Local browser fallback when CrazyGames SDK is unavailable.
 
 ## CrazyGames leaderboard activation
@@ -65,7 +66,13 @@ Official docs: https://docs.crazygames.com/sdk/intro/
 
 ## Status
 
-Automated syntax, runtime, simulation and Chromium browser checks pass on the current main branch. CrazyGames Preview, QATool, physical-device testing and final upload verification remain required before submission.
+Automated syntax, runtime, simulation and Chromium browser checks pass on the current main branch. CrazyGames Preview, Data Module save/restore verification in the CrazyGames QA Tool, physical-device testing and final upload verification remain required before submission.
+
+### CrazyGames cloud saves
+
+The game uses the official CrazyGames SDK v3 Data Module (`getItem` / `setItem`) after SDK initialization. It synchronizes progression across devices for signed-in players and uses the platform's guest storage for players who are not signed in. Existing browser saves are migrated key-by-key only when the matching cloud key is empty; existing cloud values take precedence to avoid overwriting newer account progress. If the SDK or Data Module is unavailable, the game continues with browser-local storage. The save payload is small and split across the existing progression keys.
+
+For submission, enable the CrazyGames Progress Save option and select the Data Module integration. The platform's Data Module debounces writes and enforces a 1 MB total data limit.
 
 ### Patrol drones
 
