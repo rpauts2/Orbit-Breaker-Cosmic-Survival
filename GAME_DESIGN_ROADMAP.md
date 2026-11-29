@@ -113,3 +113,11 @@ A premium-feeling, readable orbital arcade game: one-button movement, two orbit 
 - Added consecutive daily visit streaks with a 20-credit base reward, +5 credits per consecutive day and a capped 50-credit reward. Missing a calendar day resets the streak.
 - Added a daily operations screen, progress meters and post-run completion summary.
 - Date comparisons use the browser's local calendar and handle timezone-safe previous-day calculation.
+
+
+## CrazyGames cloud save package (30 Nov 2026)
+- Integrated the official CrazyGames SDK v3 Data Module for persistent player progression and cross-device synchronization for authenticated players; guests use the platform-managed guest save.
+- Existing localStorage progress is migrated key-by-key only when the matching cloud key is empty. Existing cloud data takes precedence, preventing an older browser copy from overwriting account progress.
+- The storage adapter routes game reads/writes through `SDK.data` after initialization and falls back to browser localStorage when the SDK/Data Module is unavailable or a write fails.
+- Coverage added for legacy migration, cloud conflict handling, future shop writes and a Chromium browser simulation.
+- Release gate: enable the Data Module in CrazyGames submission settings and validate save/restore in the platform QA Tool; automated tests do not replace platform verification.
