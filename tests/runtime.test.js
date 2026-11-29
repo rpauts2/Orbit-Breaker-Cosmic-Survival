@@ -341,3 +341,22 @@ test('final boss core progress and reward are represented in the game runtime', 
   assert.ok(source.includes('const bossClear=state.challengeIndex===11&&won;const rewardBonus=bossClear?75:0'));
   assert.ok(source.includes("kind:'core'"));
 });
+
+
+test('new hangar ships can be purchased and persist across reloads', () => {
+  const runtime = createRuntime({ obCredits: '110' });
+  runtime.elements.get('shopBtn').click();
+  let grid = runtime.elements.get('shopGrid');
+  assert.equal(grid.children.length, 13, 'balance plus twelve ship cards');
+  const spectreButton = grid.children[12].children[3];
+  assert.equal(spectreButton.textContent, '110 CREDITS');
+  assert.equal(spectreButton.disabled, false);
+  spectreButton.click();
+  assert.equal(runtime.localStorage.obCredits, 0);
+  assert.equal(runtime.localStorage.obShipSkin, 'spectre');
+  assert.ok(JSON.parse(runtime.localStorage.obOwnedSkins).includes('spectre'));
+  const reloaded = createRuntime(runtime.localStorage);
+  reloaded.elements.get('shopBtn').click();
+  grid = reloaded.elements.get('shopGrid');
+  assert.equal(grid.children[12].children[3].textContent, 'EQUIPPED');
+});
