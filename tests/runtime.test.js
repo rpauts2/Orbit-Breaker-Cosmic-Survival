@@ -241,8 +241,8 @@ test('responsive UI includes visible keyboard focus and reduced-motion support',
 
 test('player ship renderer includes layered hull, cockpit highlight and animated engine exhaust', () => {
   assert.match(source, /enginePulse=\.82\+\.18\*Math\.sin\(state\.time\*24\)/);
-  assert.match(source, /ctx\.moveTo\(0,-14\)/);
-  assert.match(source, /ctx\.arc\(0,-5,1\.15,0,TAU\)/);
+  assert.match(source, /ctx\.moveTo\(0,-17\)/);
+  assert.match(source, /ctx\.arc\(0,-7,1\.15,0,TAU\)/);
   assert.match(source, /ctx\.shadowBlur=5;ctx\.beginPath\(\);ctx\.arc\(p\.x,p\.y,p\.r,0,TAU\)/);
 });
 
@@ -283,4 +283,13 @@ test('CrazyGames muteAudio setting has priority and ad mute is isolated from pla
   assert.match(source, /addSettingsChangeListener\?\.\(settings=>\{state\.sdkMuted=!!settings\?\.muteAudio\}\)/);
   assert.match(source, /function sound\(\)\{if\(state\.muted\|\|state\.sdkMuted\|\|state\.adMuted\|\|state\.adPending\)return/);
   assert.match(source, /adStarted:\(\)=>\{state\.adMuted=true\}/);
+});
+
+
+test('shard chain feedback is wired into the HUD and uses a capped multiplier', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /id="comboStatus"/);
+  assert.match(source, /state\.combo=state\.comboTimer>0\?Math\.min\(5,state\.combo\+1\):1/);
+  assert.match(source, /state\.comboBonus\+=35\*\(state\.combo-1\)/);
+  assert.match(source, /combo-status.*active/s);
 });
