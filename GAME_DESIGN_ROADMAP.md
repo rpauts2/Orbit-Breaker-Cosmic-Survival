@@ -23,6 +23,12 @@ A premium-feeling, readable orbital arcade game: one-button movement, two orbit 
 - Player ship and hangar preview use original vector geometry; hazards and reactor visuals remain custom Canvas drawings.
 - Node smoke/simulation tests and Chromium browser tests pass on the current main branch.
 
+## Current implementation baseline (29 Nov 2026 — second gameplay package)
+- The four hangar ships now have distinct original silhouettes in both the in-game Canvas renderer and SVG previews.
+- Endless Survival periodically triggers a six-second Ion Surge, increasing shard opportunities and awarding bonus points for event pickups. Sector trial tuning remains unchanged.
+- Sector 12, REACTOR ZERO, now has a distinct boss presentation and three alternating-lane attacks. Each attack is telegraphed, and spawn placement checks the opposite orbit for a safe route.
+- CI includes tests for ship silhouettes, event timing/isolation and boss attack scheduling.
+
 ## Delivery sequence
 ### Phase 1 — Core loop and game feel
 - Audit spawn fairness, collision readability, speed/density curve and reward cadence.
