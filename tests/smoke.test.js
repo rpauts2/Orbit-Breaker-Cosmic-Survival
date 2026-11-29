@@ -107,7 +107,7 @@ test('CrazyGames cloud save migration and local fallback are wired', () => {
   const js = read('game.js');
   const readme = read('README.md');
   assert.match(js, /function migrateLegacySaves\(data\)/);
-  assert.match(js, /data\.getItem\(key\)===null/);
+  assert.match(js, /cloudValue===null/);
   assert.match(js, /platformData=data/);
   assert.match(js, /function hydrateSavedProgress\(\)/);
   assert.match(readme, /CrazyGames cloud saves/);
