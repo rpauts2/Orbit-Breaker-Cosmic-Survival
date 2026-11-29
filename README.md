@@ -21,6 +21,9 @@ Open `index.html` through a local HTTP server or host the repository with GitHub
 - Shard-chain scoring with a visible multiplier up to x5.
 - Defensive pulse charged by four energy shards; absorbs one collision and then enters a short grace window.
 - Original vector ship model and hangar preview, drawn in-project with Canvas/SVG geometry rather than downloaded art.
+- Four distinct ship silhouettes: balanced interceptor, stealth needle, heavy striker and twin-fin raider.
+- Ion Surge event in Endless mode: a six-second shard rush with bonus scoring and a dedicated reactor-ring visual.
+- Reactor Zero final-sector boss: a unique reactor crown and three alternating-lane strikes, each telegraphed before becoming dangerous.
 - Local best score, run count and earned shard credits.
 - Pause/resume, visibility pause and restart flow.
 - CrazyGames HTML5 SDK v3 initialization, gameplay lifecycle calls and guarded midgame-ad integration.
