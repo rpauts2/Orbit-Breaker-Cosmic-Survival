@@ -81,3 +81,11 @@ A premium-feeling, readable orbital arcade game: one-button movement, two orbit 
 - All eight new ships have unique authored SVG body/wing paths and unique Canvas flight silhouettes; no external artwork is used.
 - New prices range from 40 to 110 credits. Combined full-collection cost is 960 credits, including the original four ships.
 - Existing saved ship ownership and equipped selection continue to use the same localStorage keys; runtime tests verify purchase and reload persistence.
+
+
+## Pilot progression package (29 Nov 2026)
+- Added persistent pilot XP. Runs award XP for survival time, shards and completed sector objectives; XP thresholds rise by 50 each level after the first.
+- Added six one-time achievements: First Flight, Shard Hunter, Chain Reaction, Pulse Pilot, Sector Ace and Reactor Breaker.
+- Sector Ace requires six different cleared sectors; Reactor Breaker requires a recorded Reactor Zero clear.
+- Added a pilot profile screen, level progress meters and a post-run XP/achievement reward summary.
+- Progress is stored locally with validated saved achievement IDs. No sign-in or remote service is required.
