@@ -1,0 +1,87 @@
+const { test, expect } = require('@playwright/test');
+
+async function openGame(page) {
+  await page.route('**/crazygames-sdk-v3.js', route => route.fulfill({
+    status: 200,
+    contentType: 'application/javascript',
+    body: 'window.CrazyGames={SDK:{environment:"disabled",init:async()=>{},game:{},ad:{requestAd:()=>{}}}};'
+  }));
+  await page.goto('/');
+  await expect(page.locator('#homeScreen')).toHaveClass(/active/);
+}
+
+test('loads canvas and starts a playable run without JavaScript errors', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await openGame(page);
+
+  const canvas = page.locator('#game');
+  const bounds = await canvas.boundingBox();
+  expect(bounds.width).toBeGreaterThan(0);
+  expect(bounds.height).toBeGreaterThan(0);
+
+  await page.locator('#playBtn').click();
+  await expect(page.locator('#hudScreen')).toHaveClass(/active/);
+  await expect(page.locator('#orbitStatus')).toHaveText('INNER ORBIT');
+  await page.keyboard.press('Space');
+  await expect(page.locator('#orbitStatus')).toHaveText('OUTER ORBIT');
+  expect(pageErrors).toEqual([]);
+});
+
+test('pointer and touch input switch the active orbit', async ({ page }) => {
+  await openGame(page);
+  await page.locator('#playBtn').click();
+  await expect(page.locator('#orbitStatus')).toHaveText('INNER ORBIT');
+  await page.touchscreen.tap(18, 180);
+  await expect(page.locator('#orbitStatus')).toHaveText('OUTER ORBIT');
+});
+
+test('pause, resume and restart work in the browser', async ({ page }) => {
+  await openGame(page);
+  await page.locator('#playBtn').click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#pauseScreen')).toHaveClass(/active/);
+  await page.locator('#resumeBtn').click();
+  await expect(page.locator('#hudScreen')).toHaveClass(/active/);
+  await page.locator('#pauseBtn').click();
+  await page.locator('#restartPause').click();
+  await expect(page.locator('#hudScreen')).toHaveClass(/active/);
+});
+
+test('challenge and hangar screens render and persist a ship purchase', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('obCredits', '120'));
+  await openGame(page);
+
+  await page.locator('#challengesBtn').click();
+  await expect(page.locator('.challenge-card')).toHaveCount(12);
+  await page.locator('#challengeBack').click();
+
+  await page.locator('#shopBtn').click();
+  await expect(page.locator('.shop-card')).toHaveCount(4);
+  await page.locator('.shop-card button').nth(1).click();
+  expect(await page.evaluate(() => localStorage.getItem('obCredits'))).toBe('60');
+  expect(await page.evaluate(() => localStorage.getItem('obShipSkin'))).toBe('violet');
+});
+
+for (const viewport of [
+  { name: 'small portrait', width: 320, height: 568 },
+  { name: 'phone portrait', width: 390, height: 844 },
+  { name: 'landscape', width: 844, height: 390 }
+]) {
+  test(`layout fits ${viewport.name} viewport without page overflow`, async ({ page }) => {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await openGame(page);
+    const dimensions = await page.evaluate(() => ({
+      width: document.documentElement.scrollWidth,
+      height: document.documentElement.scrollHeight,
+      viewportWidth: window.innerWidth,
+      viewportHeight: window.innerHeight,
+      canvasWidth: document.querySelector('#game').getBoundingClientRect().width,
+      canvasHeight: document.querySelector('#game').getBoundingClientRect().height
+    }));
+    expect(dimensions.width).toBeLessThanOrEqual(dimensions.viewportWidth);
+    expect(dimensions.height).toBeLessThanOrEqual(dimensions.viewportHeight);
+    expect(dimensions.canvasWidth).toBeGreaterThan(0);
+    expect(dimensions.canvasHeight).toBeGreaterThan(0);
+  });
+}
