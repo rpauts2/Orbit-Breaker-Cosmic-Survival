@@ -86,3 +86,16 @@ test('pilot progression and achievement profile are wired to the home screen', (
   assert.match(js, /localStorage\.obPilotXP/);
   assert.equal((js.match(/id:'(?:first_flight|shard_hunter|chain_reaction|pulse_pilot|sector_ace|reactor_breaker)'/g) || []).length, 6);
 });
+
+
+test('daily contracts and visit streak are wired to the game lifecycle', () => {
+  const html = read('index.html');
+  const js = read('game.js');
+  assert.match(html, /id="dailyScreen"/);
+  assert.match(html, /id="dailyBtn"/);
+  assert.match(html, /id="dailyGrid"/);
+  assert.match(js, /function recordDailyVisit\(/);
+  assert.match(js, /function updateDailyProgress\(/);
+  assert.match(js, /localStorage\.obDailyProgress/);
+  assert.match(js, /localStorage\.obDailyLastVisit/);
+});
