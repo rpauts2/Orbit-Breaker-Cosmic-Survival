@@ -172,3 +172,32 @@ test('corrupt saved economy and unlock values fall back safely', () => {
   assert.equal(grid.children[0].disabled, false);
   assert.equal(grid.children[1].disabled, true);
 });
+
+
+test('gameplay keyboard controls do not steal Space from menu buttons', () => {
+  const runtime = createRuntime();
+  const keydown = runtime.window.listeners.keydown;
+  let prevented = false;
+  keydown({ code: 'Space', repeat: false, target: { closest: () => null }, preventDefault() { prevented = true; } });
+  assert.equal(prevented, false, 'Space in the menu should retain native button activation');
+
+  runtime.elements.get('playBtn').click();
+  prevented = false;
+  keydown({ code: 'Space', repeat: false, target: { closest: () => null }, preventDefault() { prevented = true; } });
+  assert.equal(prevented, true, 'Space during gameplay should be consumed for orbit switching');
+
+  prevented = false;
+  keydown({ code: 'Space', repeat: false, target: { closest: () => ({}) }, preventDefault() { prevented = true; } });
+  assert.equal(prevented, false, 'Space on a focused UI control should retain native activation');
+});
+
+test('holding a gameplay key does not rapidly toggle the orbit', () => {
+  const runtime = createRuntime();
+  runtime.elements.get('playBtn').click();
+  let prevented = false;
+  runtime.window.listeners.keydown({
+    code: 'ArrowUp', repeat: true, target: { closest: () => null },
+    preventDefault() { prevented = true; }
+  });
+  assert.equal(prevented, false, 'auto-repeat should not trigger repeated orbit changes');
+});
