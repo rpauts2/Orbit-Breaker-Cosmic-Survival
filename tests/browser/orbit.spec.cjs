@@ -85,7 +85,7 @@ test('CrazyGames cloud save restores cloud progress and migrates legacy local pr
     localStorage.setItem('obBest', '800');
     localStorage.setItem('obOwnedSkins', '["cyan"]');
     localStorage.setItem('obShipSkin', 'cyan');
-    localStorage.setItem('cg:obCredits', '25');
+    localStorage.setItem('cg:obCredits', '100');
   });
   await page.route('**/crazygames-sdk-v3.js', route => route.fulfill({
     status: 200,
@@ -100,12 +100,12 @@ test('CrazyGames cloud save restores cloud progress and migrates legacy local pr
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.goto('/');
   await expect(page.locator('#homeScreen')).toHaveClass(/active/);
-  await expect(page.locator('#shardsHome')).toHaveText('25');
+  await expect(page.locator('#shardsHome')).toHaveText('100');
   await expect(page.locator('#bestHome')).toHaveText('800');
   expect(await page.evaluate(() => localStorage.getItem('cg:obBest'))).toBe('800');
   await page.locator('#shopBtn').click();
   await page.locator('.shop-card button').nth(1).click();
-  expect(await page.evaluate(() => localStorage.getItem('cg:obCredits'))).toBe('0');
+  expect(await page.evaluate(() => localStorage.getItem('cg:obCredits'))).toBe('40');
   expect(await page.evaluate(() => localStorage.getItem('cg:obShipSkin'))).toBe('violet');
   expect(pageErrors).toEqual([]);
 });
