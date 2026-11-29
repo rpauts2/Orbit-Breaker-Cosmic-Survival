@@ -74,7 +74,7 @@ function createSimulation(seed) {
     addEventListener(name, callback) { this.listeners ??= {}; this.listeners[name] = callback; }
   };
   const sandbox = {
-    document, window: { addEventListener() {} }, localStorage: {},
+    document, window: { addEventListener() {} }, localStorage,
     innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1,
     performance: { now: () => 1000 },
     requestAnimationFrame() { return 1; },
