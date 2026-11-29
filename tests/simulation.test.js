@@ -105,7 +105,7 @@ function driveRun(simulation, sectorIndex) {
 
   while (state.mode === 'playing' && state.elapsed < stage.duration + DT) {
     const upcoming = state.obstacles
-      .map(obstacle => ({ obstacle, distance: forwardDistance(state.angle, obstacle.angle) }))
+      .map(obstacle => ({ obstacle, distance: Math.abs(Math.atan2(Math.sin(state.angle - obstacle.angle), Math.cos(state.angle - obstacle.angle))) }))
       .filter(item => item.distance < 0.58)
       .sort((a, b) => a.distance - b.distance);
 
