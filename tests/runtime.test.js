@@ -376,3 +376,14 @@ test('pilot profile renders six achievements and restores saved level progress',
   runtime.elements.get('pilotBack').click();
   assert.equal(runtime.elements.get('homeScreen').classList.contains('active'), true);
 });
+
+
+test('daily contracts screen shows three missions and visit streak', () => {
+  const runtime = createRuntime();
+  runtime.elements.get('dailyBtn').click();
+  assert.equal(runtime.elements.get('dailyScreen').classList.contains('active'), true);
+  assert.equal(runtime.elements.get('dailyGrid').children.length, 3);
+  assert.match(runtime.elements.get('dailyStreak').textContent, /DAY STREAK/);
+  runtime.elements.get('dailyBack').click();
+  assert.equal(runtime.elements.get('homeScreen').classList.contains('active'), true);
+});
