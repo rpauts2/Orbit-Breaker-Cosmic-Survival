@@ -360,3 +360,18 @@ test('new hangar ships can be purchased and persist across reloads', () => {
   grid = reloaded.elements.get('shopGrid');
   assert.equal(grid.children[12].children[3].textContent, 'EQUIPPED');
 });
+
+
+test('pilot profile renders six achievements and restores saved level progress', () => {
+  const runtime = createRuntime({
+    obPilotXP: '320',
+    obAchievements: '["first_flight","shard_hunter","invalid"]'
+  });
+  runtime.elements.get('pilotBtn').click();
+  assert.equal(runtime.elements.get('pilotScreen').classList.contains('active'), true);
+  assert.equal(runtime.elements.get('achievementGrid').children.length, 6);
+  assert.equal(runtime.elements.get('pilotLevelText').textContent, 'PILOT LEVEL 3');
+  assert.equal(runtime.elements.get('achievementCount').textContent, '2 / 6 UNLOCKED');
+  runtime.elements.get('pilotBack').click();
+  assert.equal(runtime.elements.get('homeScreen').classList.contains('active'), true);
+});
