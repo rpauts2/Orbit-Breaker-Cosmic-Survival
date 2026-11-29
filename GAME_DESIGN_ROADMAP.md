@@ -74,3 +74,10 @@ A premium-feeling, readable orbital arcade game: one-button movement, two orbit 
 - Endless Survival cycles the same palettes every 18 seconds to keep long runs visually changing.
 - No external image assets or additional runtime gradients were introduced; cached background and reactor gradients remain reused.
 - Simulation tests check palette uniqueness, campaign selection and Endless cycling.
+
+
+## Twelve-ship hangar package (29 Nov 2026)
+- Expanded the cosmetic collection from four to twelve named ship signatures.
+- All eight new ships have unique authored SVG body/wing paths and unique Canvas flight silhouettes; no external artwork is used.
+- New prices range from 40 to 110 credits. Combined full-collection cost is 960 credits, including the original four ships.
+- Existing saved ship ownership and equipped selection continue to use the same localStorage keys; runtime tests verify purchase and reload persistence.
