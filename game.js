@@ -5,7 +5,7 @@ get(target,key){
 if(key==='getItem')return name=>{try{return platformData?.getItem(name)??target.getItem(name)}catch{return target.getItem(name)}};
 if(key==='setItem')return (name,value)=>{try{if(platformData){platformData.setItem(name,String(value));return}}catch(error){console.warn('CrazyGames save write failed; using local fallback',error)}target.setItem(name,String(value))};
 if(key==='removeItem')return name=>{try{if(platformData){platformData.removeItem(name);return}}catch(error){console.warn('CrazyGames save removal failed',error)}target.removeItem(name)};
-if(typeof key==='string'&&!Reflect.has(target,key)){try{const value=platformData?.getItem(key);if(value!==null&&value!==undefined)return value}catch{}return target.getItem(key)}
+if(typeof key==='string'&&!['length','key','clear'].includes(key)){try{const value=platformData?.getItem(key);if(value!==null&&value!==undefined)return value}catch{}if(Reflect.has(target,key))return Reflect.get(target,key,target);return target.getItem(key)}
 return Reflect.get(target,key,target);
 },
 set(target,key,value){
