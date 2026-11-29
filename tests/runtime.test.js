@@ -75,6 +75,9 @@ function createRuntime(initialStorage = {}) {
   const todayDate = new Date();
   const todayKey = todayDate.getFullYear()+'-'+String(todayDate.getMonth()+1).padStart(2,'0')+'-'+String(todayDate.getDate()).padStart(2,'0');
   const localStorage = { obDailyLastVisit: todayKey, obDailyProgress: JSON.stringify({date:todayKey,shards:0,survival:0,score:0,claimed:['shards','survival','score']}), ...initialStorage };
+  localStorage.getItem = function(key) { return Object.prototype.hasOwnProperty.call(this, key) ? String(this[key]) : null; };
+  localStorage.setItem = function(key, value) { this[key] = String(value); };
+  localStorage.removeItem = function(key) { delete this[key]; };
   window.localStorage = localStorage;
   const sandbox = {
     document, window, localStorage,
@@ -165,7 +168,7 @@ test('CrazyGames Data Module migrates legacy saves, preserves existing cloud val
   assert.equal(runtime.game.state.credits, 100, 'an existing cloud value must not be overwritten by an older local value');
   assert.equal(runtime.game.state.best, 800, 'legacy local best score should migrate when cloud has no value');
   assert.equal(cloud.get('obBest'), '800');
-  assert.deepEqual(runtime.game.state.ownedSkins, ['cyan']);
+  assert.equal(JSON.stringify(runtime.game.state.ownedSkins), '["cyan"]');
 
   runtime.elements.get('shopBtn').click();
   runtime.elements.get('shopGrid').children[2].children[3].click();
