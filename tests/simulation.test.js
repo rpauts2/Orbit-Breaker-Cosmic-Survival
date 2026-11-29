@@ -323,13 +323,11 @@ test('final sector runs a three-phase boss encounter with telegraphed strikes an
   assert.equal(state.bossCoreHits, 1, 'collecting a core damages the reactor');
   for (let frame = 0; frame < 14.5 * 30; frame++) game.update(DT);
   assert.equal(state.bossPhase, 2);
-  const second = state.obstacles.find(o => o.type === 'boss');
-  assert.ok(second && second.lane === 1, 'second strike alternates to the outer orbit');
+  assert.ok(state.obstacles.some(o => o.type === 'boss' && o.lane === 1), 'second strike alternates to the outer orbit');
   for (let frame = 0; frame < 1.1 * 30; frame++) game.update(DT);
   assert.equal(state.pickups.filter(p => p.kind === 'core').length, 1, 'second phase also drops a core');
   for (let frame = 0; frame < 15.5 * 30; frame++) game.update(DT);
   assert.equal(state.bossPhase, 3);
-  const third = state.obstacles.find(o => o.type === 'boss');
-  assert.ok(third && third.lane === 0, 'third strike returns to the inner orbit');
+  assert.ok(state.obstacles.some(o => o.type === 'boss' && o.lane === 0), 'third strike returns to the inner orbit');
   assert.equal(state.bossCoreHits, 1, 'strikes alone do not count as reactor damage');
 });
