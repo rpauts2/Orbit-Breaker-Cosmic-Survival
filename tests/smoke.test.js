@@ -98,9 +98,9 @@ test('CrazyGames leaderboard is invitation-gated and uses SDK v3 encrypted score
   assert.match(html, /leaderboard-config\.js/);
   assert.match(html, /id="leaderboardStatus"/);
   assert.match(config, /ORBIT_LEADERBOARD_ENCRYPTION_KEY = ''/);
-  assert.match(js, /SDK\.user\.submitScore\(\{encryptedScore,score\}\)/);
+  assert.match(js, /sdk\.user\.submitScore\(\{encryptedScore,score\}\)/);
   assert.match(js, /AES-GCM/);
-  assert.match(js, /void submitPlatformScore\(state\.score\)/);
+  assert.match(js, /state\.challengeIndex===null&&!state\.bossRushMode\)void submitPlatformScore\(state\.score\)/);
 });
 
 test('Boss Rush is wired into the sector menu and has a dedicated nine-core completion gate', () => {

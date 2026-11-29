@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { TextEncoder } = require('node:util');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
 
@@ -80,7 +81,9 @@ function createRuntime(initialStorage = {}) {
     performance: { now: () => now },
     requestAnimationFrame(callback) { nextFrame = callback; return 1; },
     console: { info() {}, warn() {} },
-    Math, JSON, Number, String, Array, Object, Set,
+    Math, JSON, Number, String, Array, Object, Set, TextEncoder,
+    atob: value => Buffer.from(value, 'base64').toString('binary'),
+    btoa: value => Buffer.from(value, 'binary').toString('base64'),
     AudioContext: undefined
   };
   const closing = source.lastIndexOf('})();');

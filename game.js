@@ -139,7 +139,7 @@ $('achievementReward').textContent=pilotReward.newlyUnlocked.length?'UNLOCKED: '
 if(state.bossRushMode){$('overEyebrow').textContent=won?'BOSS RUSH COMPLETE / ALL CORES SECURED':'BOSS RUSH FAILED / SIGNAL LOST';$('overTitle').innerHTML=won?'RIFT<br><em>CONQUERED.</em>':'RIFT<br><em>COLLAPSED.</em>';$('againBtn').textContent='RETRY BOSS RUSH'}
 else if(state.challenge){$('overEyebrow').textContent=won?'SECTOR COMPLETE / REACTOR STABLE':'TRIAL FAILED / SIGNAL LOST';$('overTitle').innerHTML=won?'SECTOR<br><em>CLEARED.</em>':'SECTOR<br><em>FAILED.</em>';$('againBtn').textContent=won&&state.challengeIndex<challenges.length-1?'NEXT SECTOR':'RETRY SECTOR'}
 else{$('overEyebrow').textContent='SIGNAL LOST / RUN COMPLETE';$('overTitle').innerHTML='RUN<br><em>ENDED.</em>';$('againBtn').textContent='RUN IT BACK'}
-updateStats();show('overScreen');void submitPlatformScore(state.score);if(state.sessionSeconds>=180)requestMidgameAd()
+updateStats();show('overScreen');if(state.challengeIndex===null&&!state.bossRushMode)void submitPlatformScore(state.score);else setLeaderboardStatus('ENDLESS MODE RUNS ONLY · LOCAL RECORD SAVED');if(state.sessionSeconds>=180)requestMidgameAd()
 }
 async function encryptLeaderboardScore(score,key){
 const iv=window.crypto.getRandomValues(new Uint8Array(12));

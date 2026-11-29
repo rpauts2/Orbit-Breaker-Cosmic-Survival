@@ -12,7 +12,7 @@
 - **External services:** CrazyGames SDK only. No external login, multiplayer, third-party advertising or IAP.
 
 ## Leaderboard integration status
-- [x] SDK v3 client-side encrypted score submission implemented.
+- [x] SDK v3 client-side encrypted score submission implemented for Endless mode only.
 - [x] Score submission is disabled unless CrazyGames SDK is initialized and a portal-issued 32-byte base64 encryption key is configured.
 - [x] Local scores and progression continue when leaderboard access is unavailable.
 - [ ] CrazyGames invitation and leaderboard activation.
