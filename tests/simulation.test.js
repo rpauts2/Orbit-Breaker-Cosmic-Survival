@@ -262,3 +262,25 @@ test('consecutive shard pickups build a capped combo and award bonus score', () 
   assert.equal(state.comboBonus, 35 + 70 + 105 + 140 + 140 + 140);
   assert.ok(state.score >= state.shards * 35 + state.comboBonus);
 });
+
+
+test('four shards charge a pulse that absorbs one collision', () => {
+  const { game } = createSimulation(99017);
+  game.start();
+  const state = game.state;
+  state.pulseCharge = 75;
+  state.angle = 0;
+  state.lane = 0;
+  state.speed = 1.55;
+  state.invuln = 0;
+  state.pickups.push({ lane: 0, angle: 0, phase: 0, life: 8, r: 8 });
+  game.update(DT);
+  assert.equal(state.pulseCharge, 100);
+  assert.equal(game.activatePulse(), true);
+  assert.equal(state.shieldActive, true);
+  state.obstacles.push({ lane: 0, angle: state.angle, type: 'mine', r: 15, spin: 0, passed: false });
+  game.update(DT);
+  assert.equal(state.mode, 'playing', 'the charged pulse should prevent the first collision from ending the run');
+  assert.equal(state.shieldActive, false, 'the pulse is consumed by one hit');
+  assert.ok(state.invuln > 0, 'a brief post-hit grace window prevents immediate repeat damage');
+});
