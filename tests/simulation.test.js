@@ -23,7 +23,9 @@ function seededMath(seed) {
 
 function createSimulation(seed) {
   const elements = new Map();
-  const localStorage = {};
+  const now = new Date();
+  const today = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  const localStorage = { obDailyLastVisit: today, obDailyProgress: JSON.stringify({date:today,shards:0,survival:0,score:0,claimed:['shards','survival','score']}) };
   class Element {
     constructor(id) {
       this.id = id;
@@ -414,6 +416,7 @@ test('pilot receives persistent run XP and one-time achievement rewards', () => 
 test('daily login streak advances on consecutive dates and resets after a missed day', () => {
   const simulation = createSimulation(991);
   const { game, localStorage } = simulation;
+  delete localStorage.obDailyLastVisit; delete localStorage.obDailyProgress; game.state.dailyDate=''; game.state.dailyStreak=0;
   const day1 = new Date(2026, 10, 27, 12);
   const day2 = new Date(2026, 10, 28, 12);
   const day4 = new Date(2026, 10, 30, 12);
@@ -431,6 +434,7 @@ test('daily login streak advances on consecutive dates and resets after a missed
 test('daily contracts rotate, accumulate across runs and pay each reward once', () => {
   const simulation = createSimulation(992);
   const { game, localStorage } = simulation;
+  delete localStorage.obDailyLastVisit; delete localStorage.obDailyProgress; game.state.dailyDate=''; game.state.dailyStreak=0;
   const tasks = game.activeDailyTasks(new Date(2026, 10, 29, 12));
   assert.equal(tasks.length, 3);
   assert.equal(new Set(tasks.map(task => task.id)).size, 3);
