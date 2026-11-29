@@ -108,3 +108,30 @@ test('resizing during gameplay rebuilds the cached background without runtime er
   expect(canvas.cssHeight).toBeGreaterThan(0);
   expect(pageErrors).toEqual([]);
 });
+
+
+test('high-DPI large displays keep the canvas backing store within its pixel budget', async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 1920, height: 1080 },
+    deviceScaleFactor: 2
+  });
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  try {
+    await openGame(page);
+    const dimensions = await page.locator('#game').evaluate(canvas => ({
+      pixels: canvas.width * canvas.height,
+      width: canvas.width,
+      height: canvas.height,
+      cssWidth: canvas.getBoundingClientRect().width,
+      cssHeight: canvas.getBoundingClientRect().height
+    }));
+    expect(dimensions.pixels).toBeLessThanOrEqual(5000000);
+    expect(dimensions.cssWidth).toBe(1920);
+    expect(dimensions.cssHeight).toBe(1080);
+    expect(pageErrors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
