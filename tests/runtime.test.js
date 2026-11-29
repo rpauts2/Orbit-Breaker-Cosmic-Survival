@@ -294,3 +294,12 @@ test('shard chain feedback is wired into the HUD and uses a capped multiplier', 
   const css = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8');
   assert.match(css, /\.combo-status\.active/);
 });
+
+
+test('defensive pulse is exposed as a touch button and keyboard action', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /id="pulseBtn"/);
+  assert.match(source, /e\.code==='KeyE'.*activatePulse\(\)/);
+  assert.match(source, /\$\('pulseBtn'\)\.onclick=activatePulse/);
+  assert.match(source, /state\.pulseCharge=Math\.min\(100,state\.pulseCharge\+25\)/);
+});
