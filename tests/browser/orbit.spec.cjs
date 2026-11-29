@@ -135,3 +135,14 @@ test('high-DPI large displays keep the canvas backing store within its pixel bud
     await context.close();
   }
 });
+
+
+test('pilot profile opens, shows six achievements and returns to the hangar', async ({ page }) => {
+  await openGame(page);
+  await page.locator('#pilotBtn').click();
+  await expect(page.locator('#pilotScreen')).toHaveClass(/active/);
+  await expect(page.locator('.achievement-card')).toHaveCount(6);
+  await expect(page.locator('#pilotLevelText')).toHaveText('PILOT LEVEL 1');
+  await page.locator('#pilotBack').click();
+  await expect(page.locator('#homeScreen')).toHaveClass(/active/);
+});
