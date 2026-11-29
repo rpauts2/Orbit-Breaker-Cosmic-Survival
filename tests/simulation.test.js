@@ -298,3 +298,22 @@ test('ion surge periodically increases shard opportunities during endless runs o
   for (let frame = 0; frame < 23 * 30; frame++) sector.game.update(DT);
   assert.equal(sector.game.state.eventActive, false, 'sector trials keep their authored difficulty unchanged');
 });
+
+
+test('final sector schedules three telegraphed boss strikes with alternating lanes', () => {
+  const { game } = createSimulation(77191);
+  game.start(11);
+  const state = game.state;
+  state.invuln = 99999;
+  for (let frame = 0; frame < 13 * 30; frame++) game.update(DT);
+  assert.equal(state.bossPhase, 1);
+  const first = state.obstacles.find(o => o.type === 'boss');
+  assert.ok(first);
+  assert.equal(first.lane, 0);
+  assert.equal(first.armed, false);
+  assert.ok(first.warning > 0);
+  for (let frame = 0; frame < 20 * 30; frame++) game.update(DT);
+  assert.ok(state.bossPhase >= 2);
+  const bossStrikes = state.obstacles.filter(o => o.type === 'boss');
+  assert.ok(bossStrikes.some(o => o.lane === 1), 'second strike alternates to the outer orbit');
+});
