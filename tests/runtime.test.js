@@ -253,5 +253,3 @@ test('hazards and energy pickups have distinct readable visual details', () => {
   assert.match(source, /ctx\.arc\(0,0,sz\+3\+Math\.sin\(p\.phase\)\*\.8,0,TAU\)/);
 });
 
-//
-});
