@@ -133,8 +133,10 @@ test('switching orbits does not grant repeatable collision invulnerability', () 
 });
 
 test('hazard collision width follows the visible obstacle type and size', () => {
-  assert.match(source, /const halfWidth=o\.type==='gate'\?o\.r\*1\.5:o\.type==='mine'\?o\.r:o\.r\*\.75/);
-  assert.match(source, /Math\.asin\(Math\.min\(\.85,\(halfWidth\+8\)\/playerR\)\)/);
+  assert.match(source, /const halfWidth=o\\.type==='gate'\\?o\\.r\\*1\\.5:o\\.type==='mine'\\?o\\.r:o\\.r\\*\\.75/);
+  assert.match(source, /function obstacleHitAngle\\(o\\)/);
+  assert.match(source, /Math\\.asin\\(Math\\.min\\(\\.85,\\(halfWidth\\+8\\)\\/Math\\.max\\(1,playerR\\)\\)\\)/);
+  assert.match(source, /o\\.lane!==lane&&Math\\.abs\\(angleDiff\\(angle,o\\.angle\\)\\)<hit\\+obstacleHitAngle\\(o\\)\\+\\.08/);
 });
 
 test('hangar purchases deduct credits and persist ownership and selection', () => {
