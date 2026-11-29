@@ -83,10 +83,10 @@ function createSimulation(seed) {
   };
   const closing = source.lastIndexOf('})();');
   assert.ok(closing >= 0, 'game closure should be located');
-  const instrumented = source.slice(0, closing) + 'globalThis.__orbitTest={state,challenges,skins,sectorThemes,activeTheme,update,start,switchLane,spawnObstacle,obstacleHitAngle,angleDiff,burst,activatePulse,MAX_PARTICLES};' + source.slice(closing);
+  const instrumented = source.slice(0, closing) + 'globalThis.__orbitTest={state,challenges,skins,sectorThemes,activeTheme,achievementDefs,pilotProgress,awardPilotProgress,finish,update,start,switchLane,spawnObstacle,obstacleHitAngle,angleDiff,burst,activatePulse,MAX_PARTICLES};' + source.slice(closing);
   assert.notEqual(instrumented, source, 'test instrumentation must attach to the game closure');
   vm.runInNewContext(instrumented, sandbox, { timeout: 1000 });
-  return { game: sandbox.__orbitTest, elements };
+  return { game: sandbox.__orbitTest, elements, localStorage };
 }
 
 function forwardDistance(from, to) {
@@ -382,4 +382,29 @@ test('each campaign sector has its own palette and Endless Survival cycles palet
   game.state.elapsed = 18 * 3.2;
   assert.equal(game.activeTheme().name, 'LASER THREAD',
     'Endless Survival should cycle to the fourth theme after three pacing intervals');
+});
+
+
+test('pilot receives persistent run XP and one-time achievement rewards', () => {
+  const simulation = createSimulation(78129);
+  const { game, localStorage } = simulation;
+  game.start(5);
+  game.state.elapsed = 25;
+  game.state.shards = 50;
+  game.state.runBestCombo = 5;
+  game.state.pulseUses = 5;
+  game.finish(true);
+  assert.equal(game.state.runs, 1);
+  assert.equal(game.state.totalShards, 50);
+  assert.deepEqual([...game.state.earnedAchievements].sort(),
+    ['first_flight', 'shard_hunter', 'chain_reaction', 'pulse_pilot'].sort());
+  assert.equal(localStorage.obTotalShards, 50);
+  assert.ok(Number(localStorage.obPilotXP) > 0);
+  assert.equal(JSON.parse(localStorage.obAchievements).length, 4);
+  const xpAfterFirstRun = game.state.pilotXP;
+  game.start(5);
+  game.state.elapsed = 10;
+  game.finish(false);
+  assert.equal(game.state.earnedAchievements.length, 4, 'achievements must not be rewarded twice');
+  assert.ok(game.state.pilotXP > xpAfterFirstRun, 'each completed run should award pilot XP');
 });
