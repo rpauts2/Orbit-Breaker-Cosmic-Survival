@@ -347,3 +347,23 @@ test('clearing Reactor Zero requires all three cores and grants the boss clear r
   assert.equal(state.best, state.score, 'the boss clear score bonus is included in the best score');
   assert.equal(elements.get('creditsResult').textContent, 80);
 });
+
+
+test('late mixed sectors and endless survival introduce readable patrol drones with bounded collision geometry', () => {
+  const { game } = createSimulation(51827);
+  const state = game.state;
+  state.challengeIndex = 6;
+  state.challenge = game.challenges[6];
+  let drone = null;
+  for (let attempt = 0; attempt < 120 && !drone; attempt++) {
+    state.obstacles.length = 0;
+    game.spawnObstacle();
+    drone = state.obstacles.find(obstacle => obstacle.type === 'drone') || null;
+  }
+  assert.ok(drone, 'a late mixed sector should eventually spawn a patrol drone');
+  assert.ok(Math.abs(drone.spin) <= .12, 'drone patrol drift must stay within its authored limit');
+  const droneWindow = game.obstacleHitAngle({ type: 'drone', r: 14, lane: 0 });
+  const blockWindow = game.obstacleHitAngle({ type: 'block', r: 14, lane: 0 });
+  assert.ok(droneWindow > blockWindow, 'rotor silhouette must be reflected in the collision window');
+  assert.ok(droneWindow <= .38, 'drone collision window must respect the global safety cap');
+});
