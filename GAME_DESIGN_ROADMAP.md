@@ -67,3 +67,10 @@ A premium-feeling, readable orbital arcade game: one-button movement, two orbit 
 - Drone artwork is procedural Canvas geometry: a compact armored core and four animated rotor arms, with amber highlights to distinguish it from mines, gates and the REACTOR ZERO boss.
 - Drone angular drift is limited to ±0.12 rad/s. Collision bounds include the rotor tips and remain subject to the existing 0.38 rad cap.
 - Deterministic simulation coverage verifies late-sector spawning and collision-window constraints. Full-sector simulations remain the balance gate for this package.
+
+
+## Sector atmosphere package (29 Nov 2026)
+- Authored twelve distinct palettes, one per campaign sector, across orbit rings, reactor halo, star highlights and a restrained full-screen haze tint.
+- Endless Survival cycles the same palettes every 18 seconds to keep long runs visually changing.
+- No external image assets or additional runtime gradients were introduced; cached background and reactor gradients remain reused.
+- Simulation tests check palette uniqueness, campaign selection and Endless cycling.
