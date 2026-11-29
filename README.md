@@ -70,3 +70,7 @@ Later mixed sectors (from sector 7) and Endless Survival introduce an original p
 ### Sector atmosphere
 
 Each campaign sector has a distinct color palette for its orbital lanes, reactor halo, stars and background haze. Endless Survival cycles through the same twelve palettes every 18 seconds. The atmosphere is drawn procedurally in Canvas and reuses the cached background gradients.
+
+### Expanded ship hangar
+
+The hangar now contains twelve original ship signatures with unique Canvas silhouettes and matching SVG previews. The eight new cosmetic ships cost 40–110 credits, keeping collection progress accessible through normal runs. Existing ownership and equipped-ship saves remain compatible.
