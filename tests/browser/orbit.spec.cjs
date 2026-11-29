@@ -49,7 +49,13 @@ test('pause, resume and restart work in the browser', async ({ page }) => {
 });
 
 test('challenge and hangar screens render and persist a ship purchase', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('obCredits', '120'));
+  await page.addInitScript(() => {
+    const date = new Date();
+    const key = date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
+    localStorage.setItem('obCredits', '120');
+    localStorage.setItem('obDailyLastVisit', key);
+    localStorage.setItem('obDailyProgress', JSON.stringify({date:key,shards:0,survival:0,score:0,claimed:['shards','survival','score']}));
+  });
   await openGame(page);
 
   await page.locator('#challengesBtn').click();
