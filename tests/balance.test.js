@@ -29,10 +29,13 @@ test('all cosmetic ships remain earnable with the existing credit economy', () =
   const match = source.match(/const skins=(\[[\s\S]*?\]);/);
   assert.ok(match, 'ship shop configuration should exist');
   const skins = Function('return ' + match[1])();
-  assert.equal(skins.length, 4);
+  assert.equal(skins.length, 12);
   assert.equal(skins.filter(skin => skin.cost === 0).length, 1);
-  assert.equal(skins.reduce((sum, skin) => sum + skin.cost, 0), 360);
-  assert.deepEqual(skins.map(skin => skin.cost), [0, 60, 120, 180]);
+  assert.equal(new Set(skins.map(skin => skin.id)).size, 12, 'ship IDs must be unique');
+  assert.equal(new Set(skins.map(skin => skin.body)).size, 12, 'ship body silhouettes must be unique');
+  assert.equal(new Set(skins.map(skin => skin.wing)).size, 12, 'ship wing silhouettes must be unique');
+  assert.equal(skins.reduce((sum, skin) => sum + skin.cost, 0), 960);
+  assert.deepEqual(skins.map(skin => skin.cost), [0, 60, 120, 180, 40, 50, 60, 70, 80, 90, 100, 110]);
 });
 
 test('every sector objective is achievable within the pickup spawn budget', () => {
