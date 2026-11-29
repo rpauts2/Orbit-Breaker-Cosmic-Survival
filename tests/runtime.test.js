@@ -309,3 +309,18 @@ test('hangar ship preview uses original vector geometry rather than a placeholde
   assert.match(source, /preview\.innerHTML=.*<svg viewBox=/);
   assert.match(source, /M32 6 39 27 54 46/);
 });
+
+
+test('hangar ships use four distinct original silhouettes', () => {
+  for (const id of ['cyan', 'violet', 'amber', 'crimson']) assert.match(source, new RegExp("id:'" + id + "'.*body:'M", 's'));
+  assert.match(source, /ship\.id==='violet'/);
+  assert.match(source, /ship\.id==='amber'/);
+  assert.match(source, /ship\.id==='crimson'/);
+});
+
+test('ion surge event is surfaced in the HUD and disabled in sector trials', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /id="eventStatus"/);
+  assert.match(source, /if\(!state\.challenge\).*state\.eventActive/s);
+  assert.match(source, /state\.eventActive\?'ION SURGE/);
+});
