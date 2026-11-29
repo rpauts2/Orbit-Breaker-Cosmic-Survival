@@ -284,3 +284,17 @@ test('four shards charge a pulse that absorbs one collision', () => {
   assert.equal(state.shieldActive, false, 'the pulse is consumed by one hit');
   assert.ok(state.invuln > 0, 'a brief post-hit grace window prevents immediate repeat damage');
 });
+
+
+test('ion surge periodically increases shard opportunities during endless runs only', () => {
+  const endless = createSimulation(4567);
+  endless.game.start();
+  endless.game.state.invuln = 99999;
+  for (let frame = 0; frame < 23 * 30; frame++) endless.game.update(DT);
+  assert.equal(endless.game.state.eventActive, true);
+  assert.ok(endless.game.state.eventTimer > 0 && endless.game.state.eventTimer <= 6);
+  const sector = createSimulation(4567);
+  sector.game.start(0);
+  for (let frame = 0; frame < 23 * 30; frame++) sector.game.update(DT);
+  assert.equal(sector.game.state.eventActive, false, 'sector trials keep their authored difficulty unchanged');
+});
