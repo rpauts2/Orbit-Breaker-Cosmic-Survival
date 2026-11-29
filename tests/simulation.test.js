@@ -331,3 +331,19 @@ test('final sector runs a three-phase boss encounter with telegraphed strikes an
   assert.ok(state.obstacles.some(o => o.type === 'boss' && o.lane === 0), 'third strike returns to the inner orbit');
   assert.equal(state.bossCoreHits, 1, 'strikes alone do not count as reactor damage');
 });
+
+
+test('clearing Reactor Zero requires all three cores and grants the boss clear reward', () => {
+  const { game, elements } = createSimulation(44021);
+  game.start(11);
+  const state = game.state;
+  state.elapsed = game.challenges[11].duration - DT / 2;
+  state.shards = game.challenges[11].shards;
+  state.bossCoreHits = 3;
+  game.update(DT);
+  assert.equal(state.mode, 'over');
+  assert.equal(state.challengeWon, true);
+  assert.equal(state.credits, 80, 'five shard credits plus the 75-credit boss reward');
+  assert.equal(state.best, state.score, 'the boss clear score bonus is included in the best score');
+  assert.equal(elements.get('creditsResult').textContent, 80);
+});
