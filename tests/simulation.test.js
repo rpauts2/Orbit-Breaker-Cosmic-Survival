@@ -26,6 +26,9 @@ function createSimulation(seed) {
   const now = new Date();
   const today = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
   const localStorage = { obDailyLastVisit: today, obDailyProgress: JSON.stringify({date:today,shards:0,survival:0,score:0,claimed:['shards','survival','score']}) };
+  localStorage.getItem = function(key) { return Object.prototype.hasOwnProperty.call(this, key) ? String(this[key]) : null; };
+  localStorage.setItem = function(key, value) { this[key] = String(value); };
+  localStorage.removeItem = function(key) { delete this[key]; };
   class Element {
     constructor(id) {
       this.id = id;
@@ -76,7 +79,7 @@ function createSimulation(seed) {
     addEventListener(name, callback) { this.listeners ??= {}; this.listeners[name] = callback; }
   };
   const sandbox = {
-    document, window: { addEventListener() {} }, localStorage,
+    document, window: { localStorage, addEventListener() {} }, localStorage,
     innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1,
     performance: { now: () => 1000 },
     requestAnimationFrame() { return 1; },
