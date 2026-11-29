@@ -60,3 +60,10 @@ A premium-feeling, readable orbital arcade game: one-button movement, two orbit 
 - No power-up should create long invulnerability or remove the need to dodge.
 - Keep early difficulty welcoming; add complexity through patterns before raw speed.
 - Do not claim retention or engagement improvements until actual player analytics exist.
+
+
+## New obstacle package (29 Nov 2026)
+- Added PATROL DRONE to Endless Survival and mixed sectors from sector 7 onward; fixed mine-only and gate-only patterns retain their authored obstacle sets.
+- Drone artwork is procedural Canvas geometry: a compact armored core and four animated rotor arms, with amber highlights to distinguish it from mines, gates and the REACTOR ZERO boss.
+- Drone angular drift is limited to ±0.12 rad/s. Collision bounds include the rotor tips and remain subject to the existing 0.38 rad cap.
+- Deterministic simulation coverage verifies late-sector spawning and collision-window constraints. Full-sector simulations remain the balance gate for this package.
