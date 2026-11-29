@@ -342,7 +342,7 @@ test('ion surge event is surfaced in the HUD and disabled in sector trials', () 
 
 test('final sector renders a distinct reactor boss and telegraphed boss hazards', () => {
   assert.match(source, /state\.challengeIndex===11/);
-  assert.match(source, /type:'boss'.*warning:1\.4/);
+  assert.match(source, /type:'boss'.*warning:state\.bossRushMode\?1:1\.4/);
   assert.match(source, /o\.type==='boss'\?o\.r\*1\.25/);
   assert.match(source, /if\(o\.type==='boss'\)/);
 });
@@ -353,7 +353,7 @@ test('final boss core progress and reward are represented in the game runtime', 
   assert.ok(source.includes('state.bossCoreHits=Math.min(state.bossRushMode?9:3,state.bossCoreHits+1)'));
   assert.ok(source.includes("REACTOR ZERO · CORE '+state.bossCoreHits+'/3"));
   assert.ok(source.includes('const bossClear=state.challengeIndex===11&&won'));
-  assert.ok(source.includes('rewardBonus=bossClear?75:0'));
+  assert.ok(source.includes('rewardBonus=bossClear?75:bossRushClear?150:0'));
   assert.ok(source.includes("kind:'core'"));
 });
 
@@ -377,7 +377,7 @@ test('new hangar ships can be purchased and persist across reloads', () => {
 });
 
 
-test('pilot profile renders six achievements and restores saved level progress', () => {
+test('pilot profile renders seven achievements and restores saved level progress', () => {
   const runtime = createRuntime({
     obPilotXP: '320',
     obAchievements: '["first_flight","shard_hunter","invalid"]'
