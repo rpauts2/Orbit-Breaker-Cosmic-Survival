@@ -155,6 +155,21 @@ test('particle bursts stay within the fixed memory and rendering budget', () => 
   assert.ok(game.state.particles.length <= game.MAX_PARTICLES);
 });
 
+test('five-minute simulated run keeps all transient collections bounded', () => {
+  const { game } = createSimulation(552211);
+  game.start();
+  game.state.invuln = 99999;
+  for (let frame = 0; frame < 5 * 60 * 30; frame++) game.update(DT);
+  assert.equal(game.state.mode, 'playing');
+  assert.ok(game.state.obstacles.length <= 16, 'obstacle collection should remain bounded by spawn and travel cadence');
+  assert.ok(game.state.pickups.length <= 6, 'expired pickups should be removed');
+  assert.ok(game.state.particles.length <= game.MAX_PARTICLES, 'particle count must respect its hard cap');
+  for (const particle of game.state.particles) {
+    assert.ok(Number.isFinite(particle.x) && Number.isFinite(particle.y));
+    assert.ok(Number.isFinite(particle.life));
+  }
+});
+
 test('obstacle spawns avoid overlapping collision windows on opposite orbits', () => {
   const { game } = createSimulation(91427);
   game.start(11);
