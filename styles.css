@@ -23,3 +23,7 @@ button{-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+/* Combo feedback: readable at a glance without competing with score. */
+.combo-status{color:#7d8ba7;transition:color .18s,text-shadow .18s}.combo-status.active{color:var(--cyan);text-shadow:0 0 12px #5df5ee88;font-weight:700}
+.ship-preview{position:relative;isolation:isolate}.shop-card{transition:border-color .18s,background .18s,transform .18s}.shop-card:hover{border-color:#5df5ee88;background:linear-gradient(145deg,#172943,#111d34);transform:translateY(-2px)}
