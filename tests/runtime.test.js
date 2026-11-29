@@ -324,3 +324,11 @@ test('ion surge event is surfaced in the HUD and disabled in sector trials', () 
   assert.match(source, /if\(!state\.challenge\).*state\.eventActive/s);
   assert.match(source, /state\.eventActive\?'ION SURGE/);
 });
+
+
+test('final sector renders a distinct reactor boss and telegraphed boss hazards', () => {
+  assert.match(source, /state\.challengeIndex===11/);
+  assert.match(source, /type:'boss'.*warning:1\.6/);
+  assert.match(source, /o\.type==='boss'\?o\.r\*1\.25/);
+  assert.match(source, /if\(o\.type==='boss'\)/);
+});
