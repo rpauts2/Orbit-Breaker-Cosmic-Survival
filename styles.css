@@ -34,3 +34,22 @@ button{-webkit-tap-highlight-color:transparent}
 
 /* Ion Surge event indicator and original ship silhouette previews. */
 .event-status{font:8px 'DM Mono';letter-spacing:1px;color:#8290b0;white-space:nowrap;transition:color .2s,text-shadow .2s}.event-status.active{color:#c3a9ff;text-shadow:0 0 12px #a68affaa;font-weight:700}.ship-preview svg path:first-child{opacity:.82}.ship-preview svg path:nth-child(2){stroke-width:1.6}.ship-preview svg{filter:drop-shadow(0 0 9px currentColor) drop-shadow(0 0 2px currentColor)}
+
+/* Pilot progression, level meter and achievement collection. */
+.pilot-home{width:min(330px,88vw);margin:18px auto 0;text-align:left;display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px 12px;font:9px 'DM Mono';letter-spacing:.8px;color:#aab8d0}
+.pilot-home span{color:#5df5ee}.pilot-home span b{font-size:13px;color:#fff;margin-left:5px}.pilot-home small{font-size:8px;color:#8795b0;text-align:right}
+.pilot-progress-track{height:6px;border-radius:8px;background:#1f2c46;overflow:hidden}.pilot-progress-track>div{height:100%;width:0;background:linear-gradient(90deg,#5df5ee,#a68aff);box-shadow:0 0 12px #5df5ee55;transition:width .25s}
+.pilot-home .pilot-progress-track{grid-column:1/-1}
+.pilot-panel{width:min(760px,94vw);max-height:84vh}
+.pilot-overview{display:grid;grid-template-columns:1fr auto;gap:8px 14px;padding:14px;background:#0d172b;border:1px solid #35435e;margin:12px 0 16px;font:9px 'DM Mono';letter-spacing:.8px}
+.pilot-overview b{color:#5df5ee}.pilot-overview span{color:#c4cce0}.pilot-overview .pilot-progress-track{grid-column:1/-1}.pilot-overview small{grid-column:1/-1;color:#8795b0}
+.achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.achievement-card{padding:13px 14px;background:#101b30;border:1px solid #2c3a55;border-radius:4px;min-width:0}
+.achievement-card.unlocked{border-color:#5df5ee66;background:linear-gradient(145deg,#142c3c,#101b30)}
+.achievement-status{display:block;color:#8492ac;font:8px 'DM Mono';letter-spacing:1px}.achievement-card.unlocked .achievement-status{color:#5df5ee}
+.achievement-card h3{margin:7px 0 4px;font:700 17px 'Barlow Condensed';letter-spacing:1px}
+.achievement-card p{margin:0 0 9px;color:#9eacc5;font:9px/1.45 'DM Mono';min-height:26px}
+.achievement-card small{font:8px 'DM Mono';color:#b6a2ff;letter-spacing:.7px}
+.pilot-result{padding:11px 12px;margin:12px 0 2px;background:#101d31;border:1px solid #35445e;display:grid;gap:5px}
+.pilot-result b{font:10px 'DM Mono';color:#5df5ee;letter-spacing:1px}.pilot-result small{font:8px 'DM Mono';color:#b8a4ff;line-height:1.4}
+@media(max-width:600px){.pilot-home{margin-top:13px}.pilot-panel{padding:20px 15px;max-height:82vh}.achievement-grid{gap:7px}.achievement-card{padding:10px}.achievement-card h3{font-size:15px}.achievement-card p{font-size:8px}.pilot-result{padding:9px}}
