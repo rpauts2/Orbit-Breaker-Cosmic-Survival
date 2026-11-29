@@ -201,3 +201,24 @@ test('holding a gameplay key does not rapidly toggle the orbit', () => {
   });
   assert.equal(prevented, false, 'auto-repeat should not trigger repeated orbit changes');
 });
+
+
+test('pointer input switches orbits during an active run', () => {
+  const runtime = createRuntime();
+  runtime.elements.get('playBtn').click();
+  runtime.tick(16);
+  assert.equal(runtime.elements.get('orbitStatus').textContent, 'INNER ORBIT');
+  const pointerHandler = runtime.elements.get('game').listeners.pointerdown;
+  assert.equal(typeof pointerHandler, 'function', 'canvas should register pointer input');
+  pointerHandler({ type: 'pointerdown', pointerType: 'touch' });
+  runtime.tick(16);
+  assert.equal(runtime.elements.get('orbitStatus').textContent, 'OUTER ORBIT');
+});
+
+test('responsive UI includes visible keyboard focus and reduced-motion support', () => {
+  const css = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8');
+  assert.match(css, /:focus-visible\{outline:/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+  assert.match(css, /safe-area-inset-top/);
+  assert.match(css, /safe-area-inset-bottom/);
+});
