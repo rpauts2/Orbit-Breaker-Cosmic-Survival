@@ -332,3 +332,12 @@ test('final sector renders a distinct reactor boss and telegraphed boss hazards'
   assert.match(source, /o\.type==='boss'\?o\.r\*1\.25/);
   assert.match(source, /if\(o\.type==='boss'\)/);
 });
+
+
+test('final boss core progress and reward are represented in the game runtime', () => {
+  assert.match(source, /bossCoreHits:0/);
+  assert.match(source, /state\\.bossCoreHits=Math\\.min\\(3,state\\.bossCoreHits\\+1\\)/);
+  assert.match(source, /REACTOR ZERO · CORE '\\+state\\.bossCoreHits\\+'\\/3/);
+  assert.match(source, /const bossClear=state\\.challengeIndex===11&&won;const rewardBonus=bossClear\\?75:0/);
+  assert.match(source, /kind:'core'/);
+});
