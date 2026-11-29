@@ -237,3 +237,11 @@ test('responsive UI includes visible keyboard focus and reduced-motion support',
   assert.match(css, /safe-area-inset-top/);
   assert.match(css, /safe-area-inset-bottom/);
 });
+
+
+test('player ship renderer includes layered hull, cockpit highlight and animated engine exhaust', () => {
+  assert.match(source, /enginePulse=\.82\+\.18\*Math\.sin\(state\.time\*24\)/);
+  assert.match(source, /ctx\.lineTo\(0,-14\)/);
+  assert.match(source, /ctx\.arc\(0,-5,1\.15,0,TAU\)/);
+  assert.match(source, /ctx\.shadowBlur=5;ctx\.beginPath\(\);ctx\.arc\(p\.x,p\.y,p\.r,0,TAU\)/);
+});
