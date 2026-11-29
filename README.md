@@ -18,6 +18,9 @@ Open `index.html` through a local HTTP server or host the repository with GitHub
 - 12 handcrafted sector trials with progressive objectives and persistent unlocks.
 - Earnable hangar cosmetics: four ship signatures purchased with collected credits.
 - Three hazard silhouettes, collectible shards, particles, screen shake and reactor effects.
+- Shard-chain scoring with a visible multiplier up to x5.
+- Defensive pulse charged by four energy shards; absorbs one collision and then enters a short grace window.
+- Original vector ship model and hangar preview, drawn in-project with Canvas/SVG geometry rather than downloaded art.
 - Local best score, run count and earned shard credits.
 - Pause/resume, visibility pause and restart flow.
 - CrazyGames HTML5 SDK v3 initialization, gameplay lifecycle calls and guarded midgame-ad integration.
