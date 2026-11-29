@@ -74,3 +74,15 @@ test('short mobile viewports are not clipped by a fixed app minimum height', () 
   assert.match(css, /#app\{[^}]*min-height:0/);
   assert.match(css, /@media\(orientation:landscape\) and \(max-height:520px\)/);
 });
+
+
+test('pilot progression and achievement profile are wired to the home screen', () => {
+  const html = read('index.html');
+  const js = read('game.js');
+  assert.match(html, /id="pilotScreen"/);
+  assert.match(html, /id="pilotBtn"/);
+  assert.match(html, /id="achievementGrid"/);
+  assert.match(js, /function awardPilotProgress\(/);
+  assert.match(js, /localStorage\.obPilotXP/);
+  assert.equal((js.match(/id:'(?:first_flight|shard_hunter|chain_reaction|pulse_pilot|sector_ace|reactor_breaker)'/g) || []).length, 6);
+});
