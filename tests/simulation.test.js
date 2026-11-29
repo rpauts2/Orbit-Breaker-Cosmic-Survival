@@ -155,21 +155,22 @@ test('deterministic evasive runs can clear each sector and meet shard objectives
     let minShards = Infinity;
     let totalShards = 0;
     let totalSwitches = 0;
+    const seedDetails = [];
     for (let seed = 1; seed <= samplesPerSector; seed++) {
       const result = driveRun(createSimulation(seed * 101 + sector * 1009), sector);
       if (result.won) wins++;
-      if (sector === 0) { const sample = report[0]; sample.sampleDetails.push({ seed, won: result.won, elapsed: Number(result.elapsed.toFixed(2)), shards: result.shards, switches: result.switches, finishState: result.finishState }); }
+      if (sector === 0) seedDetails.push({ seed, won: result.won, elapsed: Number(result.elapsed.toFixed(2)), shards: result.shards, switches: result.switches, finishState: result.finishState });
       minShards = Math.min(minShards, result.shards);
       totalShards += result.shards;
       totalSwitches += result.switches;
-      if (sector === 0) report[report.length - 1].sampleDetails = (report[report.length - 1].sampleDetails || []);
     }
     report.push({
       sector: sector + 1,
       wins: wins + '/' + samplesPerSector,
       minimumShards: minShards,
       averageShards: Number((totalShards / samplesPerSector).toFixed(2)),
-      averageLaneSwitches: Number((totalSwitches / samplesPerSector).toFixed(1))
+      averageLaneSwitches: Number((totalSwitches / samplesPerSector).toFixed(1)),
+      ...(sector === 0 ? { sampleDetails: seedDetails } : {})
     });
   }
   t.diagnostic('Sector simulation: ' + JSON.stringify(report));
