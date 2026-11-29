@@ -305,14 +305,14 @@ test('final sector runs a three-phase boss encounter with telegraphed strikes an
   game.start(11);
   const state = game.state;
   state.invuln = 99999;
-  for (let frame = 0; frame < 11 * 30; frame++) game.update(DT);
+  for (let frame = 0; frame < 9.5 * 30; frame++) game.update(DT);
   assert.equal(state.bossPhase, 1);
   const first = state.obstacles.find(o => o.type === 'boss');
   assert.ok(first);
   assert.equal(first.lane, 0);
   assert.equal(first.armed, false);
   assert.ok(first.warning > 0);
-  for (let frame = 0; frame < 3 * 30; frame++) game.update(DT);
+  for (let frame = 0; frame < 1.5 * 30; frame++) game.update(DT);
   assert.equal(first.armed, true, 'strike arms only after its telegraph');
   assert.equal(state.pickups.filter(p => p.kind === 'core').length, 1);
   const core = state.pickups.find(p => p.kind === 'core');
