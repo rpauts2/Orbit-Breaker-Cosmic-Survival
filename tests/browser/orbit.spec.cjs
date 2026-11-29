@@ -57,7 +57,7 @@ test('challenge and hangar screens render and persist a ship purchase', async ({
   await page.locator('#challengeBack').click();
 
   await page.locator('#shopBtn').click();
-  await expect(page.locator('.shop-card')).toHaveCount(4);
+  await expect(page.locator('.shop-card')).toHaveCount(12);
   await page.locator('.shop-card button').nth(1).click();
   expect(await page.evaluate(() => localStorage.getItem('obCredits'))).toBe('60');
   expect(await page.evaluate(() => localStorage.getItem('obShipSkin'))).toBe('violet');
