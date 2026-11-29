@@ -84,7 +84,7 @@ function createSimulation(seed) {
   };
   const closing = source.lastIndexOf('})();');
   assert.ok(closing >= 0, 'game closure should be located');
-  const instrumented = source.slice(0, closing) + 'globalThis.__orbitTest={state,challenges,skins,sectorThemes,activeTheme,achievementDefs,pilotProgress,awardPilotProgress,finish,update,start,switchLane,spawnObstacle,obstacleHitAngle,angleDiff,burst,activatePulse,MAX_PARTICLES};' + source.slice(closing);
+  const instrumented = source.slice(0, closing) + 'globalThis.__orbitTest={state,challenges,skins,sectorThemes,activeTheme,achievementDefs,pilotProgress,awardPilotProgress,finish,update,start,activeDailyTasks,ensureDailyDate,recordDailyVisit,updateDailyProgress,switchLane,spawnObstacle,obstacleHitAngle,angleDiff,burst,activatePulse,MAX_PARTICLES};' + source.slice(closing);
   assert.notEqual(instrumented, source, 'test instrumentation must attach to the game closure');
   vm.runInNewContext(instrumented, sandbox, { timeout: 1000 });
   return { game: sandbox.__orbitTest, elements, localStorage };
@@ -408,4 +408,44 @@ test('pilot receives persistent run XP and one-time achievement rewards', () => 
   game.finish(false);
   assert.equal(game.state.earnedAchievements.length, 4, 'achievements must not be rewarded twice');
   assert.ok(game.state.pilotXP > xpAfterFirstRun, 'each completed run should award pilot XP');
+});
+
+
+test('daily login streak advances on consecutive dates and resets after a missed day', () => {
+  const simulation = createSimulation(991);
+  const { game, localStorage } = simulation;
+  const day1 = new Date(2026, 10, 27, 12);
+  const day2 = new Date(2026, 10, 28, 12);
+  const day4 = new Date(2026, 10, 30, 12);
+  const firstReward = game.recordDailyVisit(day1);
+  assert.equal(game.state.dailyStreak, 1);
+  assert.equal(firstReward, 20);
+  assert.equal(game.recordDailyVisit(day1), 20, 'same-day revisit must not issue another reward');
+  assert.equal(game.recordDailyVisit(day2), 25);
+  assert.equal(game.state.dailyStreak, 2);
+  assert.equal(game.recordDailyVisit(day4), 20);
+  assert.equal(game.state.dailyStreak, 1);
+  assert.equal(Number(localStorage.obCredits), 65);
+});
+
+test('daily contracts rotate, accumulate across runs and pay each reward once', () => {
+  const simulation = createSimulation(992);
+  const { game, localStorage } = simulation;
+  const tasks = game.activeDailyTasks(new Date(2026, 10, 29, 12));
+  assert.equal(tasks.length, 3);
+  assert.equal(new Set(tasks.map(task => task.id)).size, 3);
+  game.recordDailyVisit(new Date(2026, 10, 29, 12));
+  const progress = game.state.dailyProgress;
+  progress.shards = tasks.find(task => task.id === 'shards').goal - 2;
+  progress.survival = tasks.find(task => task.id === 'survival').goal - 10;
+  progress.score = tasks.find(task => task.id === 'score').goal - 100;
+  game.state.shards = 2;
+  game.state.elapsed = 10;
+  game.state.score = 100;
+  const first = game.updateDailyProgress();
+  assert.equal(first.length, 3);
+  const paidCredits = game.state.credits;
+  assert.equal(game.updateDailyProgress().length, 0);
+  assert.equal(game.state.credits, paidCredits);
+  assert.equal(JSON.parse(localStorage.obDailyProgress).claimed.length, 3);
 });
