@@ -89,3 +89,11 @@ A premium-feeling, readable orbital arcade game: one-button movement, two orbit 
 - Sector Ace requires six different cleared sectors; Reactor Breaker requires a recorded Reactor Zero clear.
 - Added a pilot profile screen, level progress meters and a post-run XP/achievement reward summary.
 - Progress is stored locally with validated saved achievement IDs. No sign-in or remote service is required.
+
+
+## Daily operations package (29 Nov 2026)
+- Added three rotating daily contracts for shards, survival time and score; objectives accumulate across runs and rotate by local calendar day.
+- Each completed contract pays a one-time credit reward per day; completion state and progress persist locally.
+- Added consecutive daily visit streaks with a 20-credit base reward, +5 credits per consecutive day and a capped 50-credit reward. Missing a calendar day resets the streak.
+- Added a daily operations screen, progress meters and post-run completion summary.
+- Date comparisons use the browser's local calendar and handle timezone-safe previous-day calculation.
