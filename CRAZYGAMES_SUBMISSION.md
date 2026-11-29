@@ -11,6 +11,13 @@
 - **Tools used:** ChatGPT, GitHub, original Canvas-generated visuals and vector artwork, CrazyGames HTML5 SDK v3.
 - **External services:** CrazyGames SDK only. No external login, multiplayer, third-party advertising or IAP.
 
+## Progress save / cloud save integration status
+- [x] CrazyGames SDK v3 Data Module (`getItem` / `setItem`) integrated after SDK initialization.
+- [x] Existing browser saves migrate key-by-key only when the corresponding cloud key is empty; cloud values are never overwritten by legacy local values.
+- [x] Local browser storage remains the fallback when the SDK or Data Module is unavailable.
+- [ ] In the submission flow, enable the Progress Save toggle and select the CrazyGames SDK Data Module.
+- [ ] Verify save, reload, guest-to-account transfer and cross-device restore in CrazyGames Preview / QA Tool.
+
 ## Leaderboard integration status
 - [x] SDK v3 client-side encrypted score submission implemented for Endless mode only.
 - [x] Score submission is disabled unless CrazyGames SDK is initialized and a portal-issued 32-byte base64 encryption key is configured.
@@ -28,7 +35,7 @@
 - [ ] Test mobile Safari and Chrome, portrait and landscape.
 - [ ] Test mouse, touch, Space, Arrow Up, Escape and P.
 - [ ] Verify pause/resume and tab-switch pause.
-- [ ] Verify best score and credits persist after reload.
+- [ ] Verify best score, credits, ship ownership, pilot XP, achievements and daily progress persist after reload and across a second device/account session.
 - [ ] Verify SDK init and gameplayStart/gameplayStop in CrazyGames Preview.
 - [ ] Verify ads do not interrupt play, audio is muted only while an ad is playing, and unfilled/adblock errors do not softlock the game.
 - [ ] Verify no ad is requested before three minutes of cumulative active play.
