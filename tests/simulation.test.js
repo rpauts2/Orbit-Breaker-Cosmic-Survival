@@ -83,7 +83,7 @@ function createSimulation(seed) {
   };
   const closing = source.lastIndexOf('})();');
   assert.ok(closing >= 0, 'game closure should be located');
-  const instrumented = source.slice(0, closing) + 'globalThis.__orbitTest={state,challenges,skins,update,start,switchLane,spawnObstacle,obstacleHitAngle,angleDiff};' + source.slice(closing);
+  const instrumented = source.slice(0, closing) + 'globalThis.__orbitTest={state,challenges,skins,update,start,switchLane,spawnObstacle,obstacleHitAngle,angleDiff,burst,MAX_PARTICLES};' + source.slice(closing);
   assert.notEqual(instrumented, source, 'test instrumentation must attach to the game closure');
   vm.runInNewContext(instrumented, sandbox, { timeout: 1000 });
   return { game: sandbox.__orbitTest, elements };
@@ -143,6 +143,17 @@ function driveRun(simulation, sectorIndex) {
     };
 }
 
+
+test('particle bursts stay within the fixed memory and rendering budget', () => {
+  const { game } = createSimulation(77123);
+  game.start();
+  for (let index = 0; index < 80; index++) game.burst(index, index, '#ffffff', 24);
+  assert.equal(game.state.particles.length, game.MAX_PARTICLES);
+  game.switchLane();
+  assert.equal(game.state.particles.length, game.MAX_PARTICLES);
+  for (let index = 0; index < 30; index++) game.update(DT);
+  assert.ok(game.state.particles.length <= game.MAX_PARTICLES);
+});
 
 test('obstacle spawns avoid overlapping collision windows on opposite orbits', () => {
   const { game } = createSimulation(91427);
