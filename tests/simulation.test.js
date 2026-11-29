@@ -239,3 +239,26 @@ test('pickup economy simulation quantifies progress toward all cosmetic ships', 
   assert.ok(runsMeetingObjective >= Math.ceil(runs * 0.6), 'at least 60% of controlled final-sector runs should clear');
   assert.ok(averageCredits >= 15, 'a successful late-sector run should produce at least 15 credits on average');
 });
+
+
+test('consecutive shard pickups build a capped combo and award bonus score', () => {
+  const { game } = createSimulation(88221);
+  game.start();
+  const state = game.state;
+  state.angle = 0;
+  state.lane = 0;
+  state.speed = 1.55;
+  state.pickups.push({ lane: 0, angle: 0, phase: 0, life: 8, r: 8 });
+  game.update(DT);
+  assert.equal(state.shards, 1);
+  assert.equal(state.combo, 1);
+  assert.equal(state.comboBonus, 0);
+  for (let count = 2; count <= 7; count++) {
+    state.pickups.push({ lane: 0, angle: state.angle, phase: 0, life: 8, r: 8 });
+    game.update(DT);
+  }
+  assert.equal(state.combo, 5, 'combo multiplier must cap at x5');
+  assert.equal(state.shards, 7);
+  assert.equal(state.comboBonus, 35 + 70 + 105 + 140 + 140);
+  assert.ok(state.score >= state.shards * 35 + state.comboBonus);
+});
