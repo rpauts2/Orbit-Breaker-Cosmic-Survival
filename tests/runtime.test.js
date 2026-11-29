@@ -75,6 +75,7 @@ function createRuntime(initialStorage = {}) {
   const todayDate = new Date();
   const todayKey = todayDate.getFullYear()+'-'+String(todayDate.getMonth()+1).padStart(2,'0')+'-'+String(todayDate.getDate()).padStart(2,'0');
   const localStorage = { obDailyLastVisit: todayKey, obDailyProgress: JSON.stringify({date:todayKey,shards:0,survival:0,score:0,claimed:['shards','survival','score']}), ...initialStorage };
+  window.localStorage = localStorage;
   const sandbox = {
     document, window, localStorage,
     innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1,
@@ -87,7 +88,7 @@ function createRuntime(initialStorage = {}) {
     AudioContext: undefined
   };
   const closing = source.lastIndexOf('})();');
-  const instrumented = source.slice(0, closing) + 'globalThis.__orbitTest={state,submitPlatformScore,encryptLeaderboardScore,finish,start};' + source.slice(closing);
+  const instrumented = source.slice(0, closing) + 'globalThis.__orbitTest={state,submitPlatformScore,encryptLeaderboardScore,finish,start,initializeSDK};' + source.slice(closing);
   vm.runInNewContext(instrumented, sandbox, { timeout: 1000 });
 
   return {
@@ -136,6 +137,41 @@ test('leaderboard encrypts and submits a whole-number score through CrazyGames S
   assert.equal(calls[0].score, 4321);
   assert.equal(typeof calls[0].encryptedScore, 'string');
   assert.match(runtime.elements.get('leaderboardStatus').textContent, /SCORE SENT/);
+});
+
+test('CrazyGames Data Module migrates legacy saves, preserves existing cloud values and stores future purchases in cloud', async () => {
+  const runtime = createRuntime({
+    obCredits: '120',
+    obBest: '800',
+    obOwnedSkins: '["cyan","violet"]',
+    obShipSkin: 'violet'
+  });
+  const cloud = new Map([['obCredits', '100']]);
+  runtime.window.CrazyGames = {
+    SDK: {
+      environment: 'preview',
+      async init() {},
+      game: {},
+      data: {
+        getItem(key) { return cloud.has(key) ? cloud.get(key) : null; },
+        setItem(key, value) { cloud.set(key, String(value)); },
+        removeItem(key) { cloud.delete(key); }
+      }
+    }
+  };
+
+  await runtime.game.initializeSDK();
+  assert.equal(runtime.game.state.sdkReady, true);
+  assert.equal(runtime.game.state.credits, 100, 'an existing cloud value must not be overwritten by an older local value');
+  assert.equal(runtime.game.state.best, 800, 'legacy local best score should migrate when cloud has no value');
+  assert.equal(cloud.get('obBest'), '800');
+  assert.deepEqual(runtime.game.state.ownedSkins, ['cyan', 'violet']);
+
+  runtime.elements.get('shopBtn').click();
+  runtime.elements.get('shopGrid').children[2].children[3].click();
+  assert.equal(cloud.get('obCredits'), '40');
+  assert.equal(cloud.get('obShipSkin'), 'violet');
+  assert.ok(JSON.parse(cloud.get('obOwnedSkins')).includes('violet'));
 });
 
 test('game boots and runs animation frames without browser runtime exceptions', () => {
