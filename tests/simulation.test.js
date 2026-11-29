@@ -300,20 +300,29 @@ test('ion surge periodically increases shard opportunities during endless runs o
 });
 
 
-test('final sector schedules three telegraphed boss strikes with alternating lanes', () => {
+test('final sector runs a three-phase boss encounter with telegraphed strikes and collectible core drops', () => {
   const { game } = createSimulation(77191);
   game.start(11);
   const state = game.state;
   state.invuln = 99999;
-  for (let frame = 0; frame < 13 * 30; frame++) game.update(DT);
+  for (let frame = 0; frame < 11 * 30; frame++) game.update(DT);
   assert.equal(state.bossPhase, 1);
   const first = state.obstacles.find(o => o.type === 'boss');
   assert.ok(first);
   assert.equal(first.lane, 0);
   assert.equal(first.armed, false);
   assert.ok(first.warning > 0);
+  for (let frame = 0; frame < 3 * 30; frame++) game.update(DT);
+  assert.equal(first.armed, true, 'strike arms only after its telegraph');
+  assert.equal(state.pickups.filter(p => p.kind === 'core').length, 1);
+  const core = state.pickups.find(p => p.kind === 'core');
+  assert.equal(core.lane, 1, 'core drop is placed on the safe opposite orbit');
+  state.angle = core.angle;
+  state.lane = core.lane;
+  game.update(DT);
+  assert.equal(state.bossCoreHits, 1, 'collecting a core damages the reactor');
   for (let frame = 0; frame < 18 * 30; frame++) game.update(DT);
   assert.ok(state.bossPhase >= 2);
-  const bossStrikes = state.obstacles.filter(o => o.type === 'boss');
-  assert.ok(bossStrikes.some(o => o.lane === 1), 'second strike alternates to the outer orbit');
+  assert.ok(state.obstacles.some(o => o.type === 'boss' && o.lane === 1), 'second strike alternates to the outer orbit');
+  assert.equal(state.bossCoreHits, 1, 'a strike alone does not count as reactor damage');
 });
