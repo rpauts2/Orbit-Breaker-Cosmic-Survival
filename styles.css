@@ -53,3 +53,19 @@ button{-webkit-tap-highlight-color:transparent}
 .pilot-result{padding:11px 12px;margin:12px 0 2px;background:#101d31;border:1px solid #35445e;display:grid;gap:5px}
 .pilot-result b{font:10px 'DM Mono';color:#5df5ee;letter-spacing:1px}.pilot-result small{font:8px 'DM Mono';color:#b8a4ff;line-height:1.4}
 @media(max-width:600px){.pilot-home{margin-top:13px}.pilot-panel{padding:20px 15px;max-height:82vh}.achievement-grid{gap:7px}.achievement-card{padding:10px}.achievement-card h3{font-size:15px}.achievement-card p{font-size:8px}.pilot-result{padding:9px}}
+
+/* Daily operations and consecutive visit rewards. */
+.daily-panel{width:min(760px,94vw);max-height:84vh}
+.daily-overview{display:grid;grid-template-columns:1fr auto;gap:7px 12px;padding:13px 15px;margin:12px 0 15px;background:#0d172b;border:1px solid #35435e;font:9px 'DM Mono';letter-spacing:.8px}
+.daily-overview b{color:#5df5ee}.daily-overview span{color:#c4cce0}.daily-overview small{grid-column:1/-1;color:#b6a2ff}
+.daily-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.daily-card{padding:13px;background:#101b30;border:1px solid #2c3a55;border-radius:4px;min-width:0}
+.daily-card.complete{border-color:#5df5ee77;background:linear-gradient(145deg,#142c3c,#101b30)}
+.daily-status{font:8px 'DM Mono';letter-spacing:1px;color:#8795b0}.daily-card.complete .daily-status{color:#5df5ee}
+.daily-card h3{margin:8px 0 5px;font:700 17px 'Barlow Condensed';letter-spacing:1px}
+.daily-card p{min-height:32px;margin:0 0 12px;color:#9eacc5;font:9px/1.45 'DM Mono'}
+.daily-track{height:6px;border-radius:8px;background:#1f2c46;overflow:hidden}.daily-track>div{height:100%;background:linear-gradient(90deg,#5df5ee,#a68aff);transition:width .25s}
+.daily-card small{display:block;margin:7px 0 10px;color:#b9c5dc;font:8px 'DM Mono'}
+.daily-card>b{font:8px 'DM Mono';letter-spacing:.7px;color:#b6a2ff}.daily-card.complete>b{color:#5df5ee}
+#dailyReward{display:block;font:8px 'DM Mono';color:#b6a2ff;line-height:1.5}
+@media(max-width:600px){.daily-panel{padding:20px 14px;max-height:82vh}.daily-grid{grid-template-columns:1fr;gap:7px}.daily-card{padding:10px}.daily-card p{min-height:0;margin-bottom:8px}.daily-card h3{font-size:15px}}
