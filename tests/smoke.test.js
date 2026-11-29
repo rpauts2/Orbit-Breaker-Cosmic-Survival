@@ -57,7 +57,7 @@ test('twelve progressive sector trials are wired to the challenge screen', () =>
   assert.match(js, /const challenges=\[/);
   const campaign = js.split('const challenges=[')[1].split('];')[0];
   assert.equal((campaign.match(/duration:/g) || []).length, 12);
-  assert.match(js, /finish\(state\.shards>=state\.challenge\.shards&&\(state\.challengeIndex!==11\|\|state\.bossCoreHits>=3\)\)/);
+  assert.match(js, /state\.bossRushMode\?state\.bossCoreHits>=9:state\.shards>=state\.challenge\.shards&&\(state\.challengeIndex!==11\|\|state\.bossCoreHits>=3\)/);
 });
 
 test('cosmetic hangar has twelve earnable persistent ship signatures', () => {
