@@ -56,7 +56,7 @@ test('twelve progressive sector trials are wired to the challenge screen', () =>
   assert.match(html, /id="challengeGrid"/);
   assert.match(js, /const challenges=\[/);
   assert.equal((js.match(/duration:/g) || []).length, 12);
-  assert.match(js, /finish\(state\.shards>=state\.challenge\.shards\)/);
+  assert.match(js, /finish\(state\.shards>=state\.challenge\.shards&&\(state\.challengeIndex!==11\|\|state\.bossCoreHits>=3\)\)/);
 });
 
 test('cosmetic hangar has four earnable persistent ship signatures', () => {
