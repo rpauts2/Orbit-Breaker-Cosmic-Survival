@@ -291,5 +291,6 @@ test('shard chain feedback is wired into the HUD and uses a capped multiplier', 
   assert.match(html, /id="comboStatus"/);
   assert.match(source, /state\.combo=state\.comboTimer>0\?Math\.min\(5,state\.combo\+1\):1/);
   assert.match(source, /state\.comboBonus\+=35\*\(state\.combo-1\)/);
-  assert.match(source, /combo-status.*active/s);
+  const css = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8');
+  assert.match(css, /\.combo-status\.active/);
 });
