@@ -43,6 +43,7 @@ The CrazyGames SDK recognizes localhost as its local development environment. Ad
 - `styles.css` — responsive UI and visual theme.
 - `game.js` — rendering, game loop, input, progression, persistence and SDK adapter.
 - `CRAZYGAMES_SUBMISSION.md` — submission metadata and QA checklist.
+- `SUBMISSION_READINESS.md` — measured source footprint, automated QA status and remaining release gates.
 - `assets/` — original vector artwork and store artwork sources.
 - `tools/export-covers.html` — browser-based exporter for the three required PNG cover sizes.
 
@@ -54,4 +55,4 @@ Official docs: https://docs.crazygames.com/sdk/intro/
 
 ## Status
 
-Prototype in active development. Gameplay, SDK behaviour, browser compatibility, mobile ergonomics and submission assets still require a full test pass before submission.
+Automated syntax, runtime, simulation and Chromium browser checks pass on the current main branch. CrazyGames Preview, QATool, physical-device testing and final upload verification remain required before submission.
