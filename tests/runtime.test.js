@@ -10,6 +10,7 @@ function createRuntime(initialStorage = {}) {
   let now = 1000;
   let nextFrame = null;
   const elements = new Map();
+  let radialGradientCalls = 0;
 
   class Element {
     constructor(id) {
@@ -49,7 +50,7 @@ function createRuntime(initialStorage = {}) {
 
   const context = new Proxy({}, {
     get(target, key) {
-      if (key === 'createRadialGradient') return () => ({ addColorStop() {} });
+      if (key === 'createRadialGradient') return () => { radialGradientCalls++; return { addColorStop() {} }; };
       if (!(key in target)) target[key] = () => {};
       return target[key];
     },
@@ -84,6 +85,7 @@ function createRuntime(initialStorage = {}) {
 
   return {
     elements, document, window, localStorage,
+    get radialGradientCalls() { return radialGradientCalls; },
     tick(milliseconds = 16) {
       now += milliseconds;
       assert.equal(typeof nextFrame, 'function', 'animation frame should be scheduled');
@@ -101,6 +103,15 @@ test('game boots and runs animation frames without browser runtime exceptions', 
   for (let i = 0; i < 20; i++) runtime.tick(16);
   assert.equal(runtime.elements.get('hudScreen').classList.contains('active'), true);
   assert.ok(Number(runtime.elements.get('scoreNow').textContent) > 0);
+});
+
+test('reactor and background gradients are cached between frames', () => {
+  const runtime = createRuntime();
+  const gradientsAfterResize = runtime.radialGradientCalls;
+  assert.equal(gradientsAfterResize, 2, 'resize should build one reactor and one background gradient');
+  for (let i = 0; i < 120; i++) runtime.tick(16);
+  assert.equal(runtime.radialGradientCalls, gradientsAfterResize,
+    'animation frames should reuse cached gradients instead of allocating new ones');
 });
 
 test('challenge screen renders all sectors and starts an unlocked trial', () => {
