@@ -350,7 +350,7 @@ test('final sector renders a distinct reactor boss and telegraphed boss hazards'
 
 test('final boss core progress and reward are represented in the game runtime', () => {
   assert.ok(source.includes('bossCoreHits:0'));
-  assert.ok(source.includes('state.bossCoreHits=Math.min(3,state.bossCoreHits+1)'));
+  assert.ok(source.includes('state.bossCoreHits=Math.min(state.bossRushMode?9:3,state.bossCoreHits+1)'));
   assert.ok(source.includes("REACTOR ZERO · CORE '+state.bossCoreHits+'/3"));
   assert.ok(source.includes('const bossClear=state.challengeIndex===11&&won'));
   assert.ok(source.includes('rewardBonus=bossClear?75:0'));
