@@ -79,6 +79,37 @@ test('result screen contains an accessible CrazyGames leaderboard status slot', 
   expect(pageErrors).toEqual([]);
 });
 
+test('CrazyGames cloud save restores cloud progress and migrates legacy local progress', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('obCredits', '120');
+    localStorage.setItem('obBest', '800');
+    localStorage.setItem('obOwnedSkins', '["cyan"]');
+    localStorage.setItem('obShipSkin', 'cyan');
+    localStorage.setItem('cg:obCredits', '25');
+  });
+  await page.route('**/crazygames-sdk-v3.js', route => route.fulfill({
+    status: 200,
+    contentType: 'application/javascript',
+    body: `window.CrazyGames={SDK:{environment:"preview",init:async()=>{},game:{},data:{
+      getItem:key=>localStorage.getItem("cg:"+key),
+      setItem:(key,value)=>localStorage.setItem("cg:"+key,String(value)),
+      removeItem:key=>localStorage.removeItem("cg:"+key)
+    }}};`
+  }));
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/');
+  await expect(page.locator('#homeScreen')).toHaveClass(/active/);
+  await expect(page.locator('#shardsHome')).toHaveText('25');
+  await expect(page.locator('#bestHome')).toHaveText('800');
+  expect(await page.evaluate(() => localStorage.getItem('cg:obBest'))).toBe('800');
+  await page.locator('#shopBtn').click();
+  await page.locator('.shop-card button').nth(1).click();
+  expect(await page.evaluate(() => localStorage.getItem('cg:obCredits'))).toBe('0');
+  expect(await page.evaluate(() => localStorage.getItem('cg:obShipSkin'))).toBe('violet');
+  expect(pageErrors).toEqual([]);
+});
+
 test('Boss Rush entry starts the dedicated nine-core mode in Chromium', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
