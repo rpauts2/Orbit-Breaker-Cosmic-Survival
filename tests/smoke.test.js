@@ -90,6 +90,19 @@ test('pilot progression and achievement profile are wired to the home screen', (
 
 
 
+
+test('CrazyGames leaderboard is invitation-gated and uses SDK v3 encrypted score submission', () => {
+  const html = read('index.html');
+  const js = read('game.js');
+  const config = read('leaderboard-config.js');
+  assert.match(html, /leaderboard-config\.js/);
+  assert.match(html, /id="leaderboardStatus"/);
+  assert.match(config, /ORBIT_LEADERBOARD_ENCRYPTION_KEY = ''/);
+  assert.match(js, /SDK\.user\.submitScore\(\{encryptedScore,score\}\)/);
+  assert.match(js, /AES-GCM/);
+  assert.match(js, /void submitPlatformScore\(state\.score\)/);
+});
+
 test('Boss Rush is wired into the sector menu and has a dedicated nine-core completion gate', () => {
   const html = read('index.html');
   const js = read('game.js');

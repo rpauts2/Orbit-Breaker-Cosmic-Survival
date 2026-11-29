@@ -27,8 +27,11 @@ Open `index.html` through a local HTTP server or host the repository with GitHub
 - Reactor Zero final-sector boss: a unique reactor crown and three alternating-lane strikes, each telegraphed before becoming dangerous.
 - Local best score, run count and earned shard credits.
 - Pause/resume, visibility pause and restart flow.
-- CrazyGames HTML5 SDK v3 initialization, gameplay lifecycle calls and guarded midgame-ad integration.
+- CrazyGames HTML5 SDK v3 initialization, gameplay lifecycle calls and guarded midgame-ad integration. CrazyGames leaderboard score submission is wired behind an invitation/key gate; local builds never send scores without a valid portal key.
 - Local browser fallback when CrazyGames SDK is unavailable.
+
+## CrazyGames leaderboard activation
+CrazyGames leaderboards are available only to invited games and support one leaderboard per game. The game is wired to submit each completed run's whole-number score through `CrazyGames.SDK.user.submitScore` using the official AES-GCM encryption flow. No leaderboard key is included in this repository. If CrazyGames invites the game and enables its leaderboard, paste the 32-byte base64 Encryption Key from the Developer Portal into `leaderboard-config.js`. Until then, submissions remain disabled and local best scores continue to work. The platform SDK submission confirms score reporting; the leaderboard itself is managed and displayed by CrazyGames. The current public SDK interface documented for HTML5 exposes score submission, not an in-game global-rank query.
 
 ## Run locally
 

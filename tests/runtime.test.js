@@ -83,9 +83,12 @@ function createRuntime(initialStorage = {}) {
     Math, JSON, Number, String, Array, Object, Set,
     AudioContext: undefined
   };
-  vm.runInNewContext(source, sandbox, { timeout: 1000 });
+  const closing = source.lastIndexOf('})();');
+  const instrumented = source.slice(0, closing) + 'globalThis.__orbitTest={state,submitPlatformScore,encryptLeaderboardScore,finish,start};' + source.slice(closing);
+  vm.runInNewContext(instrumented, sandbox, { timeout: 1000 });
 
   return {
+    game: sandbox.__orbitTest,
     elements, document, window, localStorage,
     get radialGradientCalls() { return radialGradientCalls; },
     tick(milliseconds = 16) {
@@ -97,6 +100,40 @@ function createRuntime(initialStorage = {}) {
     }
   };
 }
+
+
+test('leaderboard remains disabled until an invited game receives its encryption key', async () => {
+  const runtime = createRuntime();
+  runtime.game.state.sdkReady = true;
+  let submissions = 0;
+  runtime.window.CrazyGames = { SDK: { user: { submitScore: async () => { submissions++; } } } };
+  runtime.window.ORBIT_LEADERBOARD_ENCRYPTION_KEY = '';
+  const submitted = await runtime.game.submitPlatformScore(1234);
+  assert.equal(submitted, false);
+  assert.equal(submissions, 0);
+  assert.match(runtime.elements.get('leaderboardStatus').textContent, /KEY NOT CONFIGURED/);
+});
+
+test('leaderboard encrypts and submits a whole-number score through CrazyGames SDK v3', async () => {
+  const runtime = createRuntime();
+  runtime.game.state.sdkReady = true;
+  const calls = [];
+  runtime.window.ORBIT_LEADERBOARD_ENCRYPTION_KEY = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
+  runtime.window.crypto = {
+    getRandomValues(bytes) { bytes.fill(7); return bytes; },
+    subtle: {
+      async importKey(format, keyBytes) { assert.equal(format, 'raw'); assert.equal(keyBytes.length, 32); return { ready: true }; },
+      async encrypt(algorithm, key, data) { assert.equal(algorithm.name, 'AES-GCM'); assert.equal(new TextDecoder().decode(data), '4321'); return new Uint8Array([1, 2, 3, 4]).buffer; }
+    }
+  };
+  runtime.window.CrazyGames = { SDK: { user: { async submitScore(payload) { calls.push(payload); } } } };
+  const submitted = await runtime.game.submitPlatformScore(4321);
+  assert.equal(submitted, true);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].score, 4321);
+  assert.equal(typeof calls[0].encryptedScore, 'string');
+  assert.match(runtime.elements.get('leaderboardStatus').textContent, /SCORE SENT/);
+});
 
 test('game boots and runs animation frames without browser runtime exceptions', () => {
   const runtime = createRuntime();

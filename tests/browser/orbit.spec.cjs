@@ -70,6 +70,15 @@ test('challenge and hangar screens render and persist a ship purchase', async ({
 });
 
 
+test('result screen contains an accessible CrazyGames leaderboard status slot', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await openGame(page);
+  await expect(page.locator('#leaderboardStatus')).toBeAttached();
+  await expect(page.locator('#leaderboardStatus')).toHaveAttribute('role', 'status');
+  expect(pageErrors).toEqual([]);
+});
+
 test('Boss Rush entry starts the dedicated nine-core mode in Chromium', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));

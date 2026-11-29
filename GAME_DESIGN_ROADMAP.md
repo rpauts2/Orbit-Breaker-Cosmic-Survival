@@ -91,6 +91,14 @@ A premium-feeling, readable orbital arcade game: one-button movement, two orbit 
 - Progress is stored locally with validated saved achievement IDs. No sign-in or remote service is required.
 
 
+## CrazyGames leaderboard integration (29 Nov 2026)
+- Added the official HTML5 SDK v3 AES-GCM score-encryption flow and `SDK.user.submitScore` integration.
+- Every completed run reports its final whole-number score when SDK access and the portal-issued key are both present.
+- Added a dedicated result-screen status line and safe local fallback when the game is not invited, the SDK is unavailable, or no key is configured.
+- Kept the encryption key outside game logic in `leaderboard-config.js`; repository ships with an empty placeholder only.
+- Added runtime tests for disabled configuration and successful mocked encrypted submission, plus smoke and Chromium coverage.
+- External activation remains pending: CrazyGames invitation, portal key, and Leaderboard QA Tool validation.
+
 ## Boss Rush package (29 Nov 2026)
 - Added a standalone 84-second endgame gauntlet, accessed from the Sector Missions screen without changing the 12-sector campaign path.
 - Three escalating boss waves have separate procedural Canvas silhouettes and accent palettes; nine strikes use explicit telegraph warnings.

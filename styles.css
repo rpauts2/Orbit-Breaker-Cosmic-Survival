@@ -60,7 +60,8 @@ button{-webkit-tap-highlight-color:transparent}
 .achievement-card p{margin:0 0 9px;color:#9eacc5;font:9px/1.45 'DM Mono';min-height:26px}
 .achievement-card small{font:8px 'DM Mono';color:#b6a2ff;letter-spacing:.7px}
 .pilot-result{padding:11px 12px;margin:12px 0 2px;background:#101d31;border:1px solid #35445e;display:grid;gap:5px}
-.pilot-result b{font:10px 'DM Mono';color:#5df5ee;letter-spacing:1px}.pilot-result small{font:8px 'DM Mono';color:#b8a4ff;line-height:1.4}
+.pilot-result b{font:10px 'DM Mono';color:#5df5ee;letter-spacing:1px}.leaderboard-result{margin:8px 0 12px;padding:9px 10px;border:1px solid #5df5ee44;background:#0d2630;color:#8cefe9;text-align:center;font:8px 'DM Mono';letter-spacing:.7px;line-height:1.5}
+.pilot-result small{font:8px 'DM Mono';color:#b8a4ff;line-height:1.4}
 @media(max-width:600px){.pilot-home{margin-top:13px}.pilot-panel{padding:20px 15px;max-height:82vh}.achievement-grid{gap:7px}.achievement-card{padding:10px}.achievement-card h3{font-size:15px}.achievement-card p{font-size:8px}.pilot-result{padding:9px}}
 
 /* Daily operations and consecutive visit rewards. */

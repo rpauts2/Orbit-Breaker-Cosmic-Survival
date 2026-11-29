@@ -139,7 +139,28 @@ $('achievementReward').textContent=pilotReward.newlyUnlocked.length?'UNLOCKED: '
 if(state.bossRushMode){$('overEyebrow').textContent=won?'BOSS RUSH COMPLETE / ALL CORES SECURED':'BOSS RUSH FAILED / SIGNAL LOST';$('overTitle').innerHTML=won?'RIFT<br><em>CONQUERED.</em>':'RIFT<br><em>COLLAPSED.</em>';$('againBtn').textContent='RETRY BOSS RUSH'}
 else if(state.challenge){$('overEyebrow').textContent=won?'SECTOR COMPLETE / REACTOR STABLE':'TRIAL FAILED / SIGNAL LOST';$('overTitle').innerHTML=won?'SECTOR<br><em>CLEARED.</em>':'SECTOR<br><em>FAILED.</em>';$('againBtn').textContent=won&&state.challengeIndex<challenges.length-1?'NEXT SECTOR':'RETRY SECTOR'}
 else{$('overEyebrow').textContent='SIGNAL LOST / RUN COMPLETE';$('overTitle').innerHTML='RUN<br><em>ENDED.</em>';$('againBtn').textContent='RUN IT BACK'}
-updateStats();show('overScreen');if(state.sessionSeconds>=180)requestMidgameAd()
+updateStats();show('overScreen');void submitPlatformScore(state.score);if(state.sessionSeconds>=180)requestMidgameAd()
+}
+async function encryptLeaderboardScore(score,key){
+const iv=window.crypto.getRandomValues(new Uint8Array(12));
+const algorithm={name:'AES-GCM',iv};
+const keyBytes=new Uint8Array(atob(key).split('').map(char=>char.charCodeAt(0)));
+if(keyBytes.length!==32)throw new Error('Leaderboard encryption key must decode to 32 bytes');
+const cryptoKey=await window.crypto.subtle.importKey('raw',keyBytes,algorithm,false,['encrypt']);
+const dataBuffer=new TextEncoder().encode(String(score));
+const encryptedBuffer=await window.crypto.subtle.encrypt(algorithm,cryptoKey,dataBuffer);
+const combined=new Uint8Array(iv.length+encryptedBuffer.byteLength);
+combined.set(iv);combined.set(new Uint8Array(encryptedBuffer),iv.length);
+return btoa(String.fromCharCode(...combined));
+}
+function setLeaderboardStatus(message){const element=$('leaderboardStatus');if(element)element.textContent=message}
+async function submitPlatformScore(score){
+const sdk=window.CrazyGames?.SDK,key=window.ORBIT_LEADERBOARD_ENCRYPTION_KEY;
+if(!state.sdkReady||!sdk?.user?.submitScore){setLeaderboardStatus('CRAZYGAMES LEADERBOARD: PREVIEW / INVITATION REQUIRED');return false}
+if(typeof key!=='string'||!key.trim()){setLeaderboardStatus('CRAZYGAMES LEADERBOARD: ENCRYPTION KEY NOT CONFIGURED');return false}
+if(!Number.isSafeInteger(score)||score<0){setLeaderboardStatus('CRAZYGAMES LEADERBOARD: INVALID SCORE');return false}
+try{const encryptedScore=await encryptLeaderboardScore(score,key.trim());await sdk.user.submitScore({encryptedScore,score});setLeaderboardStatus('SCORE SENT TO CRAZYGAMES LEADERBOARD');return true}
+catch(error){console.warn('CrazyGames leaderboard submission failed',error);setLeaderboardStatus('LEADERBOARD SUBMISSION FAILED · LOCAL RECORD SAVED');return false}
 }
 function sdkCall(method){if(!state.sdkReady)return;try{const sdk=window.CrazyGames?.SDK;if(sdk?.environment==='disabled')return;sdk?.game?.[method]?.()}catch(e){console.warn('CrazyGames SDK '+method,e)}}
 async function initializeSDK(){try{if(!window.CrazyGames?.SDK)return;await window.CrazyGames.SDK.init();state.sdkReady=window.CrazyGames.SDK.environment!=='disabled';if(state.sdkReady){const game=window.CrazyGames.SDK.game;state.sdkMuted=!!game?.settings?.muteAudio;game?.addSettingsChangeListener?.(settings=>{state.sdkMuted=!!settings?.muteAudio});sdkCall('loadingStart');sdkCall('loadingStop')}if(state.sdkReady&&state.mode==='playing')sdkCall('gameplayStart');console.info('CrazyGames SDK ready:',window.CrazyGames.SDK.environment)}catch(e){console.info('CrazyGames SDK unavailable; local mode',e)}}
