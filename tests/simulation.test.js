@@ -83,7 +83,7 @@ function createSimulation(seed) {
   };
   const closing = source.lastIndexOf('})();');
   assert.ok(closing >= 0, 'game closure should be located');
-  const instrumented = source.slice(0, closing) + 'globalThis.__orbitTest={state,challenges,skins,update,start,switchLane,spawnObstacle,obstacleHitAngle,angleDiff,burst,activatePulse,MAX_PARTICLES};' + source.slice(closing);
+  const instrumented = source.slice(0, closing) + 'globalThis.__orbitTest={state,challenges,skins,sectorThemes,activeTheme,update,start,switchLane,spawnObstacle,obstacleHitAngle,angleDiff,burst,activatePulse,MAX_PARTICLES};' + source.slice(closing);
   assert.notEqual(instrumented, source, 'test instrumentation must attach to the game closure');
   vm.runInNewContext(instrumented, sandbox, { timeout: 1000 });
   return { game: sandbox.__orbitTest, elements };
@@ -366,4 +366,20 @@ test('late mixed sectors and endless survival introduce readable patrol drones w
   const blockWindow = game.obstacleHitAngle({ type: 'block', r: 14, lane: 0 });
   assert.ok(droneWindow > blockWindow, 'rotor silhouette must be reflected in the collision window');
   assert.ok(droneWindow <= .38, 'drone collision window must respect the global safety cap');
+});
+
+
+test('each campaign sector has its own palette and Endless Survival cycles palettes over time', () => {
+  const { game } = createSimulation(31029);
+  assert.equal(game.sectorThemes.length, 12);
+  assert.equal(new Set(game.sectorThemes.map(theme => theme.inner)).size, 12,
+    'each sector should have a distinct primary orbit color');
+  game.start(0);
+  assert.equal(game.activeTheme().name, 'FIRST CONTACT');
+  game.start(11);
+  assert.equal(game.activeTheme().name, 'REACTOR ZERO');
+  game.start();
+  game.state.elapsed = 18 * 3.2;
+  assert.equal(game.activeTheme().name, 'LASER THREAD',
+    'Endless Survival should cycle to the fourth theme after three pacing intervals');
 });
