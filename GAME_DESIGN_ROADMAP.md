@@ -1,0 +1,49 @@
+# Game Design Roadmap — ORBIT BREAKER
+
+## Design direction
+A premium-feeling, readable orbital arcade game: one-button movement, two orbit lanes, escalating pressure, collectible risk/reward, and short runs that create a clear reason to retry.
+
+## Visual identity and asset policy
+- All in-game ships, hazards, pickups, reactor parts, particles, UI motifs and promotional art are original project assets.
+- Runtime models are drawn as custom Canvas vector geometry and procedural effects; no downloaded sprite packs, stock images or copied game art.
+- Keep silhouettes readable at phone scale and preserve strong color semantics: cyan = player/energy, violet = outer orbit/reactor tech, warm red/orange = danger.
+- Use restrained glow, layered hulls, cockpit highlights, engine exhaust and small mechanical details. Visual effects must never hide collision boundaries.
+- New generated raster art may be used for store/marketing materials only when it can be integrated cleanly without bloating the initial download. Core gameplay models remain crisp vector geometry.
+
+## Gameplay pillars
+1. Instant comprehension: start playing immediately; tap/click/Space switches orbit.
+2. Fair pressure: never create unavoidable simultaneous collision windows across both lanes.
+3. Skill expression: collect shards while managing hazard timing; reward clean streaks without making survival secondary.
+4. Fast retry: a run ends, shows score/reward/progress, and offers one-click restart.
+5. Long-term goals: sector clears, cosmetics, daily challenges, boss encounters and leaderboards.
+
+## Delivery sequence
+### Phase 1 — Core loop and game feel
+- Audit spawn fairness, collision readability, speed/density curve and reward cadence.
+- Add a shard-chain combo with a visible, capped multiplier.
+- Add a defensive pulse/shield only after its charge, cooldown and mobile input can be tested as a complete feature.
+- Polish ship, reactor, hazard and pickup models with original vector geometry.
+- Validate all sectors with deterministic simulation and browser tests.
+
+### Phase 2 — Progression
+- Pilot XP/levels, achievement milestones, daily and weekly objectives.
+- Expand cosmetic hangar with original ship silhouettes, engine trails and destruction effects.
+- Keep cosmetics non-pay-to-win and tune unlock pacing against measured playtests.
+
+### Phase 3 — Modes
+- Endless Survival, sector campaign, Daily Challenge and Boss Rush.
+- Build the Daily Challenge and one distinctive boss encounter before adding many variants.
+
+### Phase 4 — Competition and persistence
+- CrazyGames leaderboards, achievements and cloud saves where SDK support and platform approval allow.
+- Personal bests per mode, daily score and shareable run summaries.
+
+### Phase 5 — Release polish and iteration
+- Sound mix, transitions, accessibility, mobile touch QA, load-size audit and real gameplay preview video.
+- Iterate on CrazyGames Basic Launch metrics: CTR, gameplay conversion, average playtime and Day 1 retention.
+
+## Balance guardrails
+- Every death should be explainable by visible timing and lane choice.
+- No power-up should create long invulnerability or remove the need to dodge.
+- Keep early difficulty welcoming; add complexity through patterns before raw speed.
+- Do not claim retention or engagement improvements until actual player analytics exist.
