@@ -189,6 +189,10 @@ test('gameplay keyboard controls do not steal Space from menu buttons', () => {
   prevented = false;
   keydown({ code: 'Space', repeat: false, target: { closest: () => ({}) }, preventDefault() { prevented = true; } });
   assert.equal(prevented, false, 'Space on a focused UI control should retain native activation');
+
+  keydown({ code: 'Escape', repeat: false, target: { closest: () => ({}) }, preventDefault() {} });
+  assert.equal(runtime.elements.get('pauseScreen').classList.contains('active'), true,
+    'Escape should pause even when a button had focus before the game screen changed');
 });
 
 test('holding a gameplay key does not rapidly toggle the orbit', () => {
