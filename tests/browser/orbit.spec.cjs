@@ -146,3 +146,14 @@ test('pilot profile opens, shows six achievements and returns to the hangar', as
   await page.locator('#pilotBack').click();
   await expect(page.locator('#homeScreen')).toHaveClass(/active/);
 });
+
+
+test('daily contracts screen renders three rotating objectives', async ({ page }) => {
+  await openGame(page);
+  await page.locator('#dailyBtn').click();
+  await expect(page.locator('#dailyScreen')).toHaveClass(/active/);
+  await expect(page.locator('.daily-card')).toHaveCount(3);
+  await expect(page.locator('#dailyStreak')).toContainText('DAY STREAK');
+  await page.locator('#dailyBack').click();
+  await expect(page.locator('#homeScreen')).toHaveClass(/active/);
+});
