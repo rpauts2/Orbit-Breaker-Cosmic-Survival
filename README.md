@@ -16,12 +16,13 @@ Open `index.html` through a local HTTP server or host the repository with GitHub
 - Responsive desktop landscape and mobile portrait/landscape layouts.
 - Endless survival loop with escalating orbital speed and hazard density.
 - 12 handcrafted sector trials with progressive objectives and persistent unlocks.
-- Earnable hangar cosmetics: four ship signatures purchased with collected credits.
-- Three hazard silhouettes, collectible shards, particles, screen shake and reactor effects.
+- Boss Rush endgame mode: three original boss-wave silhouettes, nine telegraphed strikes and nine safe-side reactor cores to collect in an 84-second gauntlet.
+- Earnable hangar cosmetics: twelve original ship signatures purchased with collected credits.
+- Four distinct hazard types (blocks, mines, laser gates and patrol drones), collectible shards, particles, screen shake and reactor effects.
 - Shard-chain scoring with a visible multiplier up to x5.
 - Defensive pulse charged by four energy shards; absorbs one collision and then enters a short grace window.
 - Original vector ship model and hangar preview, drawn in-project with Canvas/SVG geometry rather than downloaded art.
-- Four distinct ship silhouettes: balanced interceptor, stealth needle, heavy striker and twin-fin raider.
+- Twelve distinct ship silhouettes with original Canvas flight geometry and matching SVG hangar previews.
 - Ion Surge event in Endless mode: a six-second shard rush with bonus scoring and a dedicated reactor-ring visual.
 - Reactor Zero final-sector boss: a unique reactor crown and three alternating-lane strikes, each telegraphed before becoming dangerous.
 - Local best score, run count and earned shard credits.
@@ -78,6 +79,9 @@ The hangar now contains twelve original ship signatures with unique Canvas silho
 ### Pilot progression and achievements
 
 Runs award pilot XP based on survival time, shard collection and sector clears. XP advances through increasingly demanding levels. Six permanent achievements reward first flight, shard milestones, maximum combo, pulse use, six unique sector clears and stabilizing Reactor Zero. XP, milestones and achievement unlocks are saved locally; no account or external service is required.
+
+### Boss Rush
+Boss Rush is a separate endgame mode accessed from Sector Missions. It runs three escalating waves of reactor attacks (nine total); each attack is telegraphed and drops a core on the opposite orbit. Collect all nine cores within 84 seconds to clear the gauntlet. A first clear awards 150 credits, 2,500 bonus score and the RIFT CONQUEROR pilot achievement. A personal best is saved locally. Boss Rush results do not unlock or alter campaign sectors.
 
 ### Daily contracts and login streak
 

@@ -84,9 +84,21 @@ test('pilot progression and achievement profile are wired to the home screen', (
   assert.match(html, /id="achievementGrid"/);
   assert.match(js, /function awardPilotProgress\(/);
   assert.match(js, /localStorage\.obPilotXP/);
-  assert.equal((js.match(/id:'(?:first_flight|shard_hunter|chain_reaction|pulse_pilot|sector_ace|reactor_breaker)'/g) || []).length, 6);
+  assert.equal((js.match(/id:'(?:first_flight|shard_hunter|chain_reaction|pulse_pilot|sector_ace|reactor_breaker|boss_rush_clear)'/g) || []).length, 7);
 });
 
+
+
+test('Boss Rush is wired into the sector menu and has a dedicated nine-core completion gate', () => {
+  const html = read('index.html');
+  const js = read('game.js');
+  assert.match(html, /id="bossRushBtn"/);
+  assert.match(html, /id="bossRushBest"/);
+  assert.match(js, /function startBossRush\(/);
+  assert.match(js, /state\.bossRushMode\?9:3/);
+  assert.match(js, /state\.bossRushMode\?state\.bossCoreHits>=9/);
+  assert.match(js, /id:'boss_rush_clear'/);
+});
 
 test('daily contracts and visit streak are wired to the game lifecycle', () => {
   const html = read('index.html');

@@ -86,7 +86,7 @@ function createSimulation(seed) {
   };
   const closing = source.lastIndexOf('})();');
   assert.ok(closing >= 0, 'game closure should be located');
-  const instrumented = source.slice(0, closing) + 'globalThis.__orbitTest={state,challenges,skins,sectorThemes,activeTheme,achievementDefs,pilotProgress,awardPilotProgress,finish,update,start,activeDailyTasks,ensureDailyDate,recordDailyVisit,updateDailyProgress,switchLane,spawnObstacle,obstacleHitAngle,angleDiff,burst,activatePulse,MAX_PARTICLES};' + source.slice(closing);
+  const instrumented = source.slice(0, closing) + 'globalThis.__orbitTest={state,challenges,skins,sectorThemes,activeTheme,achievementDefs,bossWaveColor,startBossRush,pilotProgress,awardPilotProgress,finish,update,start,activeDailyTasks,ensureDailyDate,recordDailyVisit,updateDailyProgress,switchLane,spawnObstacle,obstacleHitAngle,angleDiff,burst,activatePulse,MAX_PARTICLES};' + source.slice(closing);
   assert.notEqual(instrumented, source, 'test instrumentation must attach to the game closure');
   vm.runInNewContext(instrumented, sandbox, { timeout: 1000 });
   return { game: sandbox.__orbitTest, elements, localStorage };
@@ -385,6 +385,50 @@ test('each campaign sector has its own palette and Endless Survival cycles palet
   game.state.elapsed = 18 * 3.2;
   assert.equal(game.activeTheme().name, 'LASER THREAD',
     'Endless Survival should cycle to the fourth theme after three pacing intervals');
+});
+
+
+test('Boss Rush runs three escalating waves, requires nine cores and pays a clear reward', () => {
+  const simulation = createSimulation(77129);
+  const { game, localStorage } = simulation;
+  const state = game.state;
+  const lanes = [[0, 1, 0], [1, 0, 1], [0, 1, 1]];
+  game.startBossRush();
+  state.invuln = 99999;
+  assert.equal(state.bossRushMode, true);
+  assert.equal(state.challengeIndex, null, 'Boss Rush must not be a campaign sector');
+  assert.equal(state.challenge.duration, 84);
+  for (let phase = 0; phase < 9; phase++) {
+    state.elapsed = state.bossNextAttack;
+    game.update(DT);
+    const boss = state.obstacles.find(item => item.type === 'boss');
+    assert.ok(boss, 'each scheduled phase must spawn a boss strike');
+    const wave = Math.floor(phase / 3);
+    assert.equal(boss.bossWave, wave);
+    assert.equal(boss.lane, lanes[wave][phase % 3]);
+    assert.ok(boss.warning > 0, 'every boss strike must be telegraphed');
+    for (let frame = 0; frame < 1.5 * 30; frame++) game.update(DT);
+    const core = state.pickups.find(item => item.kind === 'core');
+    assert.ok(core, 'each telegraphed strike must drop a collectible core');
+    assert.equal(core.lane, 1 - boss.lane, 'the core should appear on the safe opposite orbit');
+    assert.equal(core.bossWave, wave);
+    state.lane = core.lane;
+    state.angle = core.angle - state.speed * DT;
+    game.update(DT);
+    assert.equal(state.bossCoreHits, phase + 1, 'collecting a core advances Rush progress exactly once');
+    state.obstacles = [];
+    state.pickups = [];
+  }
+  state.elapsed = state.challenge.duration - DT;
+  game.update(DT);
+  assert.equal(state.mode, 'over');
+  assert.equal(state.challengeWon, true);
+  assert.equal(state.bossCoreHits, 9);
+  assert.ok(state.credits >= 150, 'a successful Boss Rush grants at least 150 bonus credits');
+  assert.equal(localStorage.obBossRushBest, state.score);
+  assert.deepEqual([...state.clearedSectors], [], 'custom mode clears must not insert a null campaign sector');
+  assert.equal(localStorage.obUnlocked, undefined, 'Boss Rush must not unlock the campaign');
+  assert.ok(state.earnedAchievements.includes('boss_rush_clear'));
 });
 
 

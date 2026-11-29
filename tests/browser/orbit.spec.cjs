@@ -69,6 +69,21 @@ test('challenge and hangar screens render and persist a ship purchase', async ({
   expect(await page.evaluate(() => localStorage.getItem('obShipSkin'))).toBe('violet');
 });
 
+
+test('Boss Rush entry starts the dedicated nine-core mode in Chromium', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await openGame(page);
+  await page.locator('#challengesBtn').click();
+  await expect(page.locator('#bossRushBtn')).toBeVisible();
+  await expect(page.locator('#bossRushBest')).toHaveText('0');
+  await page.locator('#bossRushBtn').click();
+  await expect(page.locator('#hudScreen')).toHaveClass(/active/);
+  await expect(page.locator('#eventStatus')).toHaveText('BOSS RUSH · CORE 0/9');
+  await expect(page.locator('.hud-right')).toContainText('CORES / 9');
+  expect(pageErrors).toEqual([]);
+});
+
 for (const viewport of [
   { name: 'small portrait', width: 320, height: 568 },
   { name: 'phone portrait', width: 390, height: 844 },
@@ -147,7 +162,7 @@ test('pilot profile opens, shows six achievements and returns to the hangar', as
   await openGame(page);
   await page.locator('#pilotBtn').click();
   await expect(page.locator('#pilotScreen')).toHaveClass(/active/);
-  await expect(page.locator('.achievement-card')).toHaveCount(6);
+  await expect(page.locator('.achievement-card')).toHaveCount(7);
   await expect(page.locator('#pilotLevelText')).toHaveText('PILOT LEVEL 1');
   await page.locator('#pilotBack').click();
   await expect(page.locator('#homeScreen')).toHaveClass(/active/);

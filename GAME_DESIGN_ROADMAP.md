@@ -91,6 +91,14 @@ A premium-feeling, readable orbital arcade game: one-button movement, two orbit 
 - Progress is stored locally with validated saved achievement IDs. No sign-in or remote service is required.
 
 
+## Boss Rush package (29 Nov 2026)
+- Added a standalone 84-second endgame gauntlet, accessed from the Sector Missions screen without changing the 12-sector campaign path.
+- Three escalating boss waves have separate procedural Canvas silhouettes and accent palettes; nine strikes use explicit telegraph warnings.
+- Boss attack lane sequences vary by wave. Every strike drops its core on the opposite orbit, and the win condition requires all nine core pickups.
+- Successful clears award +150 credits and +2,500 score and record a local Boss Rush personal best. The RIFT CONQUEROR pilot achievement adds +180 XP.
+- Boss Rush clears are excluded from campaign sector unlocks and cleared-sector tracking.
+- Simulation, runtime and Chromium tests cover the mode entry, wave order, telegraphs, safe-side core drops, reward and campaign isolation.
+
 ## Daily operations package (29 Nov 2026)
 - Added three rotating daily contracts for shards, survival time and score; objectives accumulate across runs and rotate by local calendar day.
 - Each completed contract pays a one-time credit reward per day; completion state and progress persist locally.

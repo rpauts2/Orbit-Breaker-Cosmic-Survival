@@ -128,6 +128,18 @@ test('challenge screen renders all sectors and starts an unlocked trial', () => 
   assert.match(runtime.elements.get('runShards').parentElement.childNodes[0].textContent, /SHARDS \/ 1/);
 });
 
+
+test('Boss Rush menu entry launches the nine-core gauntlet without unlocking campaign sectors', () => {
+  const runtime = createRuntime();
+  runtime.elements.get('challengesBtn').click();
+  assert.ok(runtime.elements.get('bossRushBtn'));
+  assert.equal(runtime.elements.get('bossRushBest').textContent, 0);
+  runtime.elements.get('bossRushBtn').click();
+  assert.equal(runtime.elements.get('hudScreen').classList.contains('active'), true);
+  assert.equal(runtime.elements.get('eventStatus').textContent, 'BOSS RUSH · CORE 0/9');
+  assert.equal(runtime.elements.get('runShards').parentElement.childNodes[0].textContent, 'CORES / 9 ');
+});
+
 test('pause, resume and return-to-menu transitions execute cleanly', () => {
   const runtime = createRuntime();
   runtime.elements.get('playBtn').click();
@@ -372,9 +384,9 @@ test('pilot profile renders six achievements and restores saved level progress',
   });
   runtime.elements.get('pilotBtn').click();
   assert.equal(runtime.elements.get('pilotScreen').classList.contains('active'), true);
-  assert.equal(runtime.elements.get('achievementGrid').children.length, 6);
+  assert.equal(runtime.elements.get('achievementGrid').children.length, 7);
   assert.equal(runtime.elements.get('pilotLevelText').textContent, 'PILOT LEVEL 3');
-  assert.equal(runtime.elements.get('achievementCount').textContent, '2 / 6 UNLOCKED');
+  assert.equal(runtime.elements.get('achievementCount').textContent, '2 / 7 UNLOCKED');
   runtime.elements.get('pilotBack').click();
   assert.equal(runtime.elements.get('homeScreen').classList.contains('active'), true);
 });
