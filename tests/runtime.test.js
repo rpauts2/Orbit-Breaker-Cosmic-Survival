@@ -71,7 +71,9 @@ function createRuntime(initialStorage = {}) {
   const window = {
     addEventListener(name, callback) { this.listeners ??= {}; this.listeners[name] = callback; }
   };
-  const localStorage = { ...initialStorage };
+  const todayDate = new Date();
+  const todayKey = todayDate.getFullYear()+'-'+String(todayDate.getMonth()+1).padStart(2,'0')+'-'+String(todayDate.getDate()).padStart(2,'0');
+  const localStorage = { obDailyLastVisit: todayKey, obDailyProgress: JSON.stringify({date:todayKey,shards:0,survival:0,score:0,claimed:['shards','survival','score']}), ...initialStorage };
   const sandbox = {
     document, window, localStorage,
     innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1,
