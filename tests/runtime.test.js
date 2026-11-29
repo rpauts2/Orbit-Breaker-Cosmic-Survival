@@ -303,3 +303,9 @@ test('defensive pulse is exposed as a touch button and keyboard action', () => {
   assert.match(source, /\$\('pulseBtn'\)\.onclick=activatePulse/);
   assert.match(source, /state\.pulseCharge=Math\.min\(100,state\.pulseCharge\+25\)/);
 });
+
+
+test('hangar ship preview uses original vector geometry rather than a placeholder glyph', () => {
+  assert.match(source, /preview\.innerHTML=.*<svg viewBox=/);
+  assert.match(source, /M32 6 39 27 54 46/);
+});
