@@ -85,3 +85,26 @@ for (const viewport of [
     expect(dimensions.canvasHeight).toBeGreaterThan(0);
   });
 }
+
+
+test('resizing during gameplay rebuilds the cached background without runtime errors', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await openGame(page);
+  await page.locator('#playBtn').click();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.waitForTimeout(150);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(150);
+  const canvas = await page.locator('#game').evaluate(el => ({
+    width: el.width,
+    height: el.height,
+    cssWidth: el.getBoundingClientRect().width,
+    cssHeight: el.getBoundingClientRect().height
+  }));
+  expect(canvas.width).toBeGreaterThan(0);
+  expect(canvas.height).toBeGreaterThan(0);
+  expect(canvas.cssWidth).toBeGreaterThan(0);
+  expect(canvas.cssHeight).toBeGreaterThan(0);
+  expect(pageErrors).toEqual([]);
+});
