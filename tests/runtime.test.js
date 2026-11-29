@@ -144,7 +144,7 @@ test('switching orbits does not grant repeatable collision invulnerability', () 
 });
 
 test('hazard collision width follows the visible obstacle type and size', () => {
-  assert.ok(source.includes("const halfWidth=o.type==='gate'?o.r*1.5:o.type==='mine'?o.r:o.r*.75"));
+  assert.ok(source.includes("const halfWidth=o.type==='gate'?o.r*1.5:o.type==='mine'?o.r:o.type==='boss'?o.r*1.25:o.r*.75"));
   assert.ok(source.includes('function obstacleHitAngle(o)'));
   assert.ok(source.includes('Math.asin(Math.min(.85,(halfWidth+8)/Math.max(1,playerR)))'));
   assert.ok(source.includes('o.lane!==lane&&Math.abs(angleDiff(angle,o.angle))<hit+obstacleHitAngle(o)+.08'));
