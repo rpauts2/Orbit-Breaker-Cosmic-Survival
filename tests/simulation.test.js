@@ -83,7 +83,7 @@ function createSimulation(seed) {
   };
   const closing = source.lastIndexOf('})();');
   assert.ok(closing >= 0, 'game closure should be located');
-  const instrumented = source.slice(0, closing) + 'globalThis.__orbitTest={state,challenges,skins,update,start,switchLane};' + source.slice(closing);
+  const instrumented = source.slice(0, closing) + 'globalThis.__orbitTest={state,challenges,skins,update,start,switchLane,spawnObstacle,obstacleHitAngle,angleDiff};' + source.slice(closing);
   assert.notEqual(instrumented, source, 'test instrumentation must attach to the game closure');
   vm.runInNewContext(instrumented, sandbox, { timeout: 1000 });
   return { game: sandbox.__orbitTest, elements };
@@ -146,6 +146,32 @@ function driveRun(simulation, sectorIndex) {
         distance: Number(forwardDistance(state.angle, o.angle).toFixed(3)), angle: Number(o.angle.toFixed(3)) })) }
   };
 }
+
+
+test('obstacle spawns avoid overlapping collision windows on opposite orbits', () => {
+  const { game } = createSimulation(91427);
+  game.start(11);
+  const state = game.state;
+  let spawned = 0;
+  for (let index = 0; index < 48; index++) {
+    state.angle = (state.angle + 0.43) % TAU;
+    const before = state.obstacles.length;
+    game.spawnObstacle();
+    if (state.obstacles.length > before) spawned++;
+    for (let a = 0; a < state.obstacles.length; a++) {
+      for (let b = a + 1; b < state.obstacles.length; b++) {
+        const first = state.obstacles[a];
+        const second = state.obstacles[b];
+        if (first.lane === second.lane) continue;
+        const separation = Math.abs(game.angleDiff(first.angle, second.angle));
+        const requiredGap = game.obstacleHitAngle(first) + game.obstacleHitAngle(second) + 0.08;
+        assert.ok(separation >= requiredGap,
+          'opposite-orbit hazards must have separated collision windows');
+      }
+    }
+  }
+  assert.ok(spawned > 10, 'fairness guard should retain a substantial obstacle stream');
+});
 
 test('deterministic evasive runs can clear each sector and meet shard objectives', t => {
   const samplesPerSector = 12;
