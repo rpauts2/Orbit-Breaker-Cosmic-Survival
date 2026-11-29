@@ -19,3 +19,9 @@ jobs:
         run: npm run check
       - name: Run project smoke tests
         run: npm test
+      - name: Install Playwright
+        run: npm install --no-save --package-lock=false @playwright/test@1.56.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run real browser tests
+        run: npx playwright test
