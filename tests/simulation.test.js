@@ -23,6 +23,7 @@ function seededMath(seed) {
 
 function createSimulation(seed) {
   const elements = new Map();
+  const localStorage = {};
   class Element {
     constructor(id) {
       this.id = id;
