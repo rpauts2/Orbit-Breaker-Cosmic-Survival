@@ -139,7 +139,11 @@ function driveRun(simulation, sectorIndex) {
     switches,
     collected,
     maxConcurrentObstacles,
-    credits: state.shards
+    credits: state.shards,
+    finishState: { mode: state.mode, lane: state.lane, angle: Number(state.angle.toFixed(3)),
+      invulnerability: Number(state.invuln.toFixed(3)),
+      remaining: state.obstacles.slice(0, 5).map(o => ({ lane: o.lane, type: o.type,
+        distance: Number(forwardDistance(state.angle, o.angle).toFixed(3)), angle: Number(o.angle.toFixed(3)) })) }
   };
 }
 
@@ -154,9 +158,11 @@ test('deterministic evasive runs can clear each sector and meet shard objectives
     for (let seed = 1; seed <= samplesPerSector; seed++) {
       const result = driveRun(createSimulation(seed * 101 + sector * 1009), sector);
       if (result.won) wins++;
+      if (sector === 0) { const sample = report[0]; sample.sampleDetails.push({ seed, won: result.won, elapsed: Number(result.elapsed.toFixed(2)), shards: result.shards, switches: result.switches, finishState: result.finishState }); }
       minShards = Math.min(minShards, result.shards);
       totalShards += result.shards;
       totalSwitches += result.switches;
+      if (sector === 0) report[report.length - 1].sampleDetails = (report[report.length - 1].sampleDetails || []);
     }
     report.push({
       sector: sector + 1,
@@ -165,7 +171,6 @@ test('deterministic evasive runs can clear each sector and meet shard objectives
       averageShards: Number((totalShards / samplesPerSector).toFixed(2)),
       averageLaneSwitches: Number((totalSwitches / samplesPerSector).toFixed(1))
     });
-    report[report.length - 1].sampleDetails = 'completed';
   }
   t.diagnostic('Sector simulation: ' + JSON.stringify(report));
 });
