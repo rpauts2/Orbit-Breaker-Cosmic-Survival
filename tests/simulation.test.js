@@ -1,0 +1,186 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const source = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
+const TAU = Math.PI * 2;
+const DT = 1 / 30;
+
+function seededMath(seed) {
+  let value = seed >>> 0;
+  const copy = Object.create(Math);
+  copy.random = () => {
+    value += 0x6D2B79F5;
+    let t = value;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  return copy;
+}
+
+function createSimulation(seed) {
+  const elements = new Map();
+  class Element {
+    constructor(id) {
+      this.id = id;
+      this.hidden = false;
+      this.disabled = false;
+      this.textContent = '';
+      this.innerHTML = '';
+      this.style = {};
+      this.children = [];
+      this.listeners = {};
+      this.classList = {
+        values: new Set(),
+        toggle(name, force) {
+          const enabled = force === undefined ? !this.values.has(name) : force;
+          if (enabled) this.values.add(name);
+          else this.values.delete(name);
+          return enabled;
+        },
+        add(name) { this.values.add(name); },
+        remove(name) { this.values.delete(name); },
+        contains(name) { return this.values.has(name); }
+      };
+      this.parentElement = { childNodes: [{ textContent: '' }] };
+    }
+    addEventListener(name, callback) { this.listeners[name] = callback; }
+    append(...items) { this.children.push(...items); }
+    appendChild(item) { this.children.push(item); return item; }
+  }
+
+  const context = new Proxy({}, {
+    get(target, key) {
+      if (key === 'createRadialGradient') return () => ({ addColorStop() {} });
+      if (!(key in target)) target[key] = () => {};
+      return target[key];
+    },
+    set(target, key, value) { target[key] = value; return true; }
+  });
+  const canvas = new Element('game');
+  canvas.getContext = () => context;
+  const document = {
+    hidden: false,
+    body: new Element('body'),
+    createElement(tag) { return new Element(tag); },
+    getElementById(id) {
+      if (!elements.has(id)) elements.set(id, id === 'game' ? canvas : new Element(id));
+      return elements.get(id);
+    },
+    addEventListener(name, callback) { this.listeners ??= {}; this.listeners[name] = callback; }
+  };
+  const sandbox = {
+    document, window: { addEventListener() {} }, localStorage: {},
+    innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1,
+    performance: { now: () => 1000 },
+    requestAnimationFrame() { return 1; },
+    console: { info() {}, warn() {} },
+    Math: seededMath(seed), JSON, Number, String, Array, Object, Set,
+    AudioContext: undefined
+  };
+  const instrumented = source.replace(/\\}\\)\\(\\);\\s*$/, 'globalThis.__orbitTest={state,challenges,skins,update,start,switchLane};})();');
+  assert.notEqual(instrumented, source, 'test instrumentation must attach to the game closure');
+  vm.runInNewContext(instrumented, sandbox, { timeout: 1000 });
+  return { game: sandbox.__orbitTest, elements };
+}
+
+function forwardDistance(from, to) {
+  return (to - from + TAU) % TAU;
+}
+
+function driveRun(simulation, sectorIndex) {
+  const { game } = simulation;
+  const state = game.state;
+  const stage = game.challenges[sectorIndex];
+  game.start(sectorIndex);
+
+  let switches = 0;
+  let collected = 0;
+  let maxConcurrentObstacles = 0;
+
+  while (state.mode === 'playing' && state.elapsed < stage.duration + DT) {
+    const upcoming = state.obstacles
+      .map(obstacle => ({ obstacle, distance: forwardDistance(state.angle, obstacle.angle) }))
+      .filter(item => item.distance < 0.58)
+      .sort((a, b) => a.distance - b.distance);
+
+    let desiredLane = state.lane;
+    if (upcoming.length) {
+      desiredLane = 1 - upcoming[0].obstacle.lane;
+    } else {
+      const pickup = state.pickups
+        .map(item => ({ item, distance: forwardDistance(state.angle, item.angle) }))
+        .filter(entry => entry.distance < 0.34 && entry.item.life > entry.distance / state.speed)
+        .sort((a, b) => a.distance - b.distance)[0];
+      if (pickup) desiredLane = pickup.item.lane;
+    }
+
+    if (desiredLane !== state.lane) {
+      game.switchLane();
+      switches++;
+    }
+
+    const before = state.shards;
+    game.update(DT);
+    if (state.shards > before) collected += state.shards - before;
+    maxConcurrentObstacles = Math.max(maxConcurrentObstacles, state.obstacles.length);
+  }
+
+  return {
+    won: state.mode === 'over' && state.challengeWon,
+    shards: state.shards,
+    required: stage.shards,
+    elapsed: state.elapsed,
+    switches,
+    collected,
+    maxConcurrentObstacles,
+    credits: state.shards
+  };
+}
+
+test('deterministic evasive runs can clear each sector and meet shard objectives', t => {
+  const samplesPerSector = 12;
+  const report = [];
+  for (let sector = 0; sector < 12; sector++) {
+    let wins = 0;
+    let minShards = Infinity;
+    let totalShards = 0;
+    let totalSwitches = 0;
+    for (let seed = 1; seed <= samplesPerSector; seed++) {
+      const result = driveRun(createSimulation(seed * 101 + sector * 1009), sector);
+      if (result.won) wins++;
+      minShards = Math.min(minShards, result.shards);
+      totalShards += result.shards;
+      totalSwitches += result.switches;
+    }
+    report.push({
+      sector: sector + 1,
+      wins: wins + '/' + samplesPerSector,
+      minimumShards: minShards,
+      averageShards: Number((totalShards / samplesPerSector).toFixed(2)),
+      averageLaneSwitches: Number((totalSwitches / samplesPerSector).toFixed(1))
+    });
+    assert.ok(wins >= Math.ceil(samplesPerSector * 0.75),
+      'sector ' + (sector + 1) + ' should be clearable in at least 75% of deterministic evasive runs; got ' + wins + '/' + samplesPerSector);
+  }
+  t.diagnostic('Sector simulation: ' + JSON.stringify(report));
+});
+
+test('pickup economy simulation quantifies progress toward all cosmetic ships', t => {
+  const runs = 30;
+  let totalCredits = 0;
+  let runsMeetingObjective = 0;
+  for (let seed = 1; seed <= runs; seed++) {
+    const result = driveRun(createSimulation(seed * 7919), 11);
+    totalCredits += result.credits;
+    if (result.won) runsMeetingObjective++;
+  }
+  const averageCredits = totalCredits / runs;
+  t.diagnostic('Final-sector reward simulation: ' + runsMeetingObjective + '/' + runs +
+    ' clears, average ' + averageCredits.toFixed(2) + ' credits/run; 360 credits require about ' +
+    (averageCredits > 0 ? (360 / averageCredits).toFixed(1) : 'unreachable') + ' comparable runs.');
+  assert.ok(averageCredits >= 3, 'a successful late-sector run should provide a meaningful amount of credits');
+});
