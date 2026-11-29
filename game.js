@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d',{alpha:false});
-const screens=['homeScreen','howScreen','challengeScreen','shopScreen','pilotScreen','hudScreen','pauseScreen','overScreen'];
+const screens=['homeScreen','howScreen','challengeScreen','shopScreen','pilotScreen','dailyScreen','hudScreen','pauseScreen','overScreen'];
 const storedNumber=(key,fallback=0)=>{const value=Number(localStorage[key]??fallback);return Number.isFinite(value)&&value>=0?value:fallback};
 const challenges=[
 {name:'FIRST CONTACT',duration:22,shards:1,hazard:.82,speed:.82,pattern:'mixed'},
@@ -30,7 +30,7 @@ const sectorThemes=[
 {name:'VOID STORM',inner:'#bd8aff',outer:'#ff6f94',accent:'#d2a3ff',star:'#f2e1ff',haze:'#2a183f'},
 {name:'REACTOR ZERO',inner:'#ffbd69',outer:'#a68aff',accent:'#ffd79a',star:'#fff0ca',haze:'#34203d'}
 ];
-const state={sdkReady:false,adPending:false,ownedSkins:(()=>{try{return JSON.parse(localStorage.obOwnedSkins||'[\"cyan\"]')}catch{return ['cyan']}})(),shipSkin:localStorage.obShipSkin||'cyan',mode:'home',time:0,last:0,angle:-Math.PI/2,lane:0,speed:1.55,score:0,shards:0,runShards:0,combo:0,comboTimer:0,comboBonus:0,pulseCharge:0,shieldActive:false,shieldTime:0,eventActive:false,eventTimer:0,eventCooldown:22,bossPhase:0,bossCoreHits:0,bossNextAttack:9,best:storedNumber('obBest'),runs:Math.floor(storedNumber('obRuns')),credits:Math.floor(storedNumber('obCredits')),pilotXP:storedNumber('obPilotXP'),totalShards:Math.floor(storedNumber('obTotalShards')),bestCombo:Math.floor(storedNumber('obBestCombo')),pulseUses:Math.floor(storedNumber('obPulseUses')),clearedSectors:(()=>{try{const saved=JSON.parse(localStorage.obClearedSectors||'[]');return Array.isArray(saved)?saved.filter(Number.isInteger):[]}catch{return []}})(),earnedAchievements:(()=>{try{const saved=JSON.parse(localStorage.obAchievements||'[]');return Array.isArray(saved)?saved.filter(id=>typeof id==='string'):[]}catch{return []}})(),runBestCombo:1,obstacles:[],pickups:[],particles:[],stars:[],shake:0,spawn:0,pickupSpawn:0,elapsed:0,sessionSeconds:0,level:1,challengeIndex:null,challenge:null,challengeWon:false,muted:false,sdkMuted:false,adMuted:false,visibilityPaused:false,raf:0,invuln:0};
+const state={sdkReady:false,adPending:false,ownedSkins:(()=>{try{return JSON.parse(localStorage.obOwnedSkins||'[\"cyan\"]')}catch{return ['cyan']}})(),shipSkin:localStorage.obShipSkin||'cyan',mode:'home',time:0,last:0,angle:-Math.PI/2,lane:0,speed:1.55,score:0,shards:0,runShards:0,combo:0,comboTimer:0,comboBonus:0,pulseCharge:0,shieldActive:false,shieldTime:0,eventActive:false,eventTimer:0,eventCooldown:22,bossPhase:0,bossCoreHits:0,bossNextAttack:9,best:storedNumber('obBest'),runs:Math.floor(storedNumber('obRuns')),credits:Math.floor(storedNumber('obCredits')),pilotXP:storedNumber('obPilotXP'),totalShards:Math.floor(storedNumber('obTotalShards')),bestCombo:Math.floor(storedNumber('obBestCombo')),pulseUses:Math.floor(storedNumber('obPulseUses')),clearedSectors:(()=>{try{const saved=JSON.parse(localStorage.obClearedSectors||'[]');return Array.isArray(saved)?saved.filter(Number.isInteger):[]}catch{return []}})(),earnedAchievements:(()=>{try{const saved=JSON.parse(localStorage.obAchievements||'[]');return Array.isArray(saved)?saved.filter(id=>typeof id==='string'):[]}catch{return []}})(),dailyStreak:Math.floor(storedNumber('obDailyStreak')),dailyProgress:{shards:0,survival:0,score:0},dailyClaimed:[],dailyDate:'',runBestCombo:1,obstacles:[],pickups:[],particles:[],stars:[],shake:0,spawn:0,pickupSpawn:0,elapsed:0,sessionSeconds:0,level:1,challengeIndex:null,challenge:null,challengeWon:false,muted:false,sdkMuted:false,adMuted:false,visibilityPaused:false,raf:0,invuln:0};
 const achievementDefs=[
 {id:'first_flight',name:'FIRST FLIGHT',detail:'Complete your first run',reward:25,unlock:()=>state.runs>=1},
 {id:'shard_hunter',name:'SHARD HUNTER',detail:'Collect 50 energy shards in total',reward:50,unlock:()=>state.totalShards>=50},
@@ -40,6 +40,46 @@ const achievementDefs=[
 {id:'reactor_breaker',name:'REACTOR BREAKER',detail:'Stabilize Reactor Zero',reward:150,unlock:()=>state.clearedSectors.includes(11)}
 ];
 state.earnedAchievements=state.earnedAchievements.filter(id=>achievementDefs.some(item=>item.id===id));
+const dailyTaskSets=[
+[{id:'shards',name:'SHARD SWEEPER',detail:'Collect 12 energy shards today',goal:12,unit:'SHARDS',reward:45},{id:'survival',name:'TIME RUNNER',detail:'Survive for 75 seconds today',goal:75,unit:'SECONDS',reward:45},{id:'score',name:'SCORE BREAKER',detail:'Earn 1800 score today',goal:1800,unit:'POINTS',reward:55}],
+[{id:'shards',name:'CRYSTAL ROUTE',detail:'Collect 16 energy shards today',goal:16,unit:'SHARDS',reward:55},{id:'survival',name:'LONG ORBIT',detail:'Survive for 90 seconds today',goal:90,unit:'SECONDS',reward:55},{id:'score',name:'HIGH VOLTAGE',detail:'Earn 2200 score today',goal:2200,unit:'POINTS',reward:65}],
+[{id:'shards',name:'ENERGY HARVEST',detail:'Collect 10 energy shards today',goal:10,unit:'SHARDS',reward:40},{id:'survival',name:'VOID ENDURANCE',detail:'Survive for 60 seconds today',goal:60,unit:'SECONDS',reward:40},{id:'score',name:'REACTOR CHARGE',detail:'Earn 1500 score today',goal:1500,unit:'POINTS',reward:50}]
+];
+function localDayKey(date){return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0')}
+function dayNumber(date){return Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000)}
+function activeDailyTasks(date=new Date()){return dailyTaskSets[((dayNumber(date)%dailyTaskSets.length)+dailyTaskSets.length)%dailyTaskSets.length]}
+function ensureDailyDate(date=new Date()){
+const key=localDayKey(date);
+if(state.dailyDate===key)return;
+state.dailyDate=key;state.dailyProgress={shards:0,survival:0,score:0};state.dailyClaimed=[];
+try{const saved=JSON.parse(localStorage.obDailyProgress||'{}');if(saved.date===key){state.dailyProgress={shards:Math.max(0,Number(saved.shards)||0),survival:Math.max(0,Number(saved.survival)||0),score:Math.max(0,Number(saved.score)||0)};state.dailyClaimed=Array.isArray(saved.claimed)?saved.claimed.filter(id=>['shards','survival','score'].includes(id)):[]}}catch{}
+}
+function saveDaily(){localStorage.obDailyProgress=JSON.stringify({date:state.dailyDate,...state.dailyProgress,claimed:state.dailyClaimed});localStorage.obDailyStreak=state.dailyStreak}
+function recordDailyVisit(date=new Date()){
+const today=localDayKey(date),last=localStorage.obDailyLastVisit||'';
+if(last!==today){const yesterday=new Date(dayNumber(date)*86400000-86400000),yesterdayKey=localDayKey(yesterday);state.dailyStreak=last===yesterdayKey?state.dailyStreak+1:1;
+const reward=20+Math.min(6,state.dailyStreak-1)*5;state.credits+=reward;localStorage.obCredits=state.credits;localStorage.obDailyLastVisit=today;localStorage.obDailyStreak=state.dailyStreak;state.dailyVisitReward=reward}
+ensureDailyDate(date);saveDaily();return state.dailyVisitReward||0
+}
+function updateDailyProgress(){
+ensureDailyDate();state.dailyProgress.shards+=state.shards;state.dailyProgress.survival+=Math.floor(state.elapsed);state.dailyProgress.score+=state.score;
+const earned=[];
+for(const task of activeDailyTasks()){if(!state.dailyClaimed.includes(task.id)&&state.dailyProgress[task.id]>=task.goal){state.dailyClaimed.push(task.id);state.credits+=task.reward;earned.push(task.name)}}
+localStorage.obCredits=state.credits;saveDaily();return earned
+}
+function renderDaily(){
+ensureDailyDate();$('dailyDate').textContent=state.dailyDate;$('dailyStreak').textContent=state.dailyStreak+' DAY STREAK';$('dailyVisitReward').textContent='TODAY LOGIN BONUS · +'+(state.dailyVisitReward||0)+' CREDITS';
+const grid=$('dailyGrid');grid.innerHTML='';
+for(const task of activeDailyTasks()){const value=state.dailyProgress[task.id],done=state.dailyClaimed.includes(task.id),card=document.createElement('article');card.className='daily-card'+(done?' complete':'');
+const status=document.createElement('span');status.className='daily-status';status.textContent=done?'REWARD CLAIMED':'DAILY CONTRACT';
+const title=document.createElement('h3');title.textContent=task.name;
+const detail=document.createElement('p');detail.textContent=task.detail;
+const track=document.createElement('div');track.className='daily-track';const fill=document.createElement('div');fill.style.width=Math.min(100,value/task.goal*100)+'%';track.append(fill);
+const progress=document.createElement('small');progress.textContent=Math.min(value,task.goal)+' / '+task.goal+' '+task.unit;
+const reward=document.createElement('b');reward.textContent=done?'COMPLETED':'REWARD · '+task.reward+' CREDITS';
+card.append(status,title,detail,track,progress,reward);grid.append(card)}
+}
+
 function pilotProgress(){let level=1,remaining=state.pilotXP,next=100;while(remaining>=next){remaining-=next;level++;next=100+(level-1)*50}return {level,current:remaining,next}}
 function awardPilotProgress(won,bossClear){
 state.totalShards+=state.shards;state.bestCombo=Math.max(state.bestCombo,state.runBestCombo);
@@ -84,13 +124,13 @@ if(state.mode!=='playing')return;
 state.mode='over';state.challengeWon=!!won;state.runs++;
 const bossClear=state.challengeIndex===11&&won,rewardBonus=bossClear?75:0;
 if(bossClear)state.score+=1000;
-const pilotReward=awardPilotProgress(!!won,bossClear),pilot=pilotProgress();
+const pilotReward=awardPilotProgress(!!won,bossClear),pilot=pilotProgress(),dailyUnlocked=updateDailyProgress();
 state.best=Math.max(state.best,state.score);state.credits+=state.shards+rewardBonus;
 localStorage.obBest=state.best;localStorage.obRuns=state.runs;localStorage.obCredits=state.credits;
 if(state.challenge&&won){const unlocked=Math.max(unlockedSector(),Math.min(challenges.length-1,state.challengeIndex+1));localStorage.obUnlocked=unlocked}
 sdkCall('gameplayStop');$('finalScore').textContent=state.score;$('finalShards').textContent=state.shards;$('bestResult').textContent=state.best;$('creditsResult').textContent=state.shards+rewardBonus;
 $('pilotReward').textContent='+'+(pilotReward.runXP+pilotReward.achievementXP)+' PILOT XP  ·  LEVEL '+pilot.level;
-$('achievementReward').textContent=pilotReward.newlyUnlocked.length?'UNLOCKED: '+pilotReward.newlyUnlocked.join(' · '):'NO NEW ACHIEVEMENTS THIS RUN';
+$('achievementReward').textContent=pilotReward.newlyUnlocked.length?'UNLOCKED: '+pilotReward.newlyUnlocked.join(' · '):'NO NEW ACHIEVEMENTS THIS RUN';$('dailyReward').textContent=dailyUnlocked.length?'DAILY CONTRACTS: '+dailyUnlocked.join(' · '):'DAILY CONTRACTS: NO NEW COMPLETIONS';
 if(state.challenge){$('overEyebrow').textContent=won?'SECTOR COMPLETE / REACTOR STABLE':'TRIAL FAILED / SIGNAL LOST';$('overTitle').innerHTML=won?'SECTOR<br><em>CLEARED.</em>':'SECTOR<br><em>FAILED.</em>';$('againBtn').textContent=won&&state.challengeIndex<challenges.length-1?'NEXT SECTOR':'RETRY SECTOR'}
 else{$('overEyebrow').textContent='SIGNAL LOST / RUN COMPLETE';$('overTitle').innerHTML='RUN<br><em>ENDED.</em>';$('againBtn').textContent='RUN IT BACK'}
 updateStats();show('overScreen');if(state.sessionSeconds>=180)requestMidgameAd()
@@ -146,5 +186,5 @@ if(state.mode==='home'||state.mode==='how'){const a=state.time*.25;ctx.globalAlp
 function frame(now){const dt=Math.min(.033,(now-state.last)/1000||0);state.last=now;if(!state.visibilityPaused){state.time+=dt;if(state.mode==='playing')update(dt)}draw(dt);requestAnimationFrame(frame)}
 function input(){if(state.mode==='playing'&&!state.visibilityPaused)switchLane()}
 canvas.addEventListener('pointerdown',input);window.addEventListener('keydown',e=>{const target=e.target;const interactive=target?.closest?.('button,a,input,textarea,select,[contenteditable="true"]');const textEntry=target?.closest?.('input,textarea,select,[contenteditable="true"]');if((e.code==='Space'||e.code==='ArrowUp')&&state.mode==='playing'&&!interactive&&!e.repeat){e.preventDefault();switchLane()}if(e.code==='KeyE'&&state.mode==='playing'&&!interactive&&!e.repeat){e.preventDefault();activatePulse()}if((e.code==='Escape'||e.code==='KeyP')&&!textEntry){if(state.mode==='playing')pause();else if(state.mode==='paused')resume()}});
-$('playBtn').onclick=()=>start();$('challengesBtn').onclick=()=>{renderChallenges();show('challengeScreen')};$('shopBtn').onclick=()=>{renderShop();show('shopScreen')};$('shopBack').onclick=()=>show('homeScreen');$('pilotBtn').onclick=()=>{renderPilot();show('pilotScreen')};$('pilotBack').onclick=()=>show('homeScreen');$('challengeBack').onclick=()=>show('homeScreen');$('againBtn').onclick=()=>{if(state.challengeIndex!==null){const next=state.challengeIndex+1;if(state.challengeWon&&next<challenges.length&&next<=unlockedSector())start(next);else start(state.challengeIndex)}else start()};$('restartPause').onclick=()=>start(state.challengeIndex);$('pauseBtn').onclick=pause;$('pulseBtn').onclick=activatePulse;$('resumeBtn').onclick=resume;$('howBtn').onclick=()=>show('howScreen');$('howBack').onclick=()=>show('homeScreen');$('homePause').onclick=()=>{state.mode='home';show('homeScreen')};$('homeOver').onclick=()=>{state.mode='home';state.challengeIndex=null;state.challenge=null;show('homeScreen')};$('soundBtn').onclick=()=>{state.muted=!state.muted;$('soundBtn').textContent=state.muted?'♪':'♫';$('soundBtn').style.opacity=state.muted?'.45':'1'};document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.mode==='playing'){state.visibilityPaused=true}else if(!document.hidden&&state.visibilityPaused){state.visibilityPaused=false;state.last=performance.now()}});window.addEventListener('resize',resize);resize();show('homeScreen');initializeSDK();updateStats();state.last=performance.now();requestAnimationFrame(frame);
+$('playBtn').onclick=()=>start();$('challengesBtn').onclick=()=>{renderChallenges();show('challengeScreen')};$('shopBtn').onclick=()=>{renderShop();show('shopScreen')};$('shopBack').onclick=()=>show('homeScreen');$('pilotBtn').onclick=()=>{renderPilot();show('pilotScreen')};$('pilotBack').onclick=()=>show('homeScreen');$('dailyBtn').onclick=()=>{renderDaily();show('dailyScreen')};$('dailyBack').onclick=()=>show('homeScreen');$('challengeBack').onclick=()=>show('homeScreen');$('againBtn').onclick=()=>{if(state.challengeIndex!==null){const next=state.challengeIndex+1;if(state.challengeWon&&next<challenges.length&&next<=unlockedSector())start(next);else start(state.challengeIndex)}else start()};$('restartPause').onclick=()=>start(state.challengeIndex);$('pauseBtn').onclick=pause;$('pulseBtn').onclick=activatePulse;$('resumeBtn').onclick=resume;$('howBtn').onclick=()=>show('howScreen');$('howBack').onclick=()=>show('homeScreen');$('homePause').onclick=()=>{state.mode='home';show('homeScreen')};$('homeOver').onclick=()=>{state.mode='home';state.challengeIndex=null;state.challenge=null;show('homeScreen')};$('soundBtn').onclick=()=>{state.muted=!state.muted;$('soundBtn').textContent=state.muted?'♪':'♫';$('soundBtn').style.opacity=state.muted?'.45':'1'};document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.mode==='playing'){state.visibilityPaused=true}else if(!document.hidden&&state.visibilityPaused){state.visibilityPaused=false;state.last=performance.now()}});window.addEventListener('resize',resize);resize();show('homeScreen');initializeSDK();recordDailyVisit();updateStats();state.last=performance.now();requestAnimationFrame(frame);
 })();
