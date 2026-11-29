@@ -428,7 +428,7 @@ test('Boss Rush runs three escalating waves, requires nine cores and pays a clea
   assert.equal(state.challengeWon, true);
   assert.equal(state.bossCoreHits, 9);
   assert.ok(state.credits >= 150, 'a successful Boss Rush grants at least 150 bonus credits');
-  assert.equal(localStorage.obBossRushBest, state.score);
+  assert.equal(Number(localStorage.obBossRushBest), state.score);
   assert.deepEqual([...state.clearedSectors], [], 'custom mode clears must not insert a null campaign sector');
   assert.equal(localStorage.obUnlocked, undefined, 'Boss Rush must not unlock the campaign');
   assert.ok(state.earnedAchievements.includes('boss_rush_clear'));
@@ -448,7 +448,7 @@ test('pilot receives persistent run XP and one-time achievement rewards', () => 
   assert.equal(game.state.totalShards, 50);
   assert.deepEqual([...game.state.earnedAchievements].sort(),
     ['first_flight', 'shard_hunter', 'chain_reaction', 'pulse_pilot'].sort());
-  assert.equal(localStorage.obTotalShards, 50);
+  assert.equal(Number(localStorage.obTotalShards), 50);
   assert.ok(Number(localStorage.obPilotXP) > 0);
   assert.equal(JSON.parse(localStorage.obAchievements).length, 4);
   const xpAfterFirstRun = game.state.pilotXP;
