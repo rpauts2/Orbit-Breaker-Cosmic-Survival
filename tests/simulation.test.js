@@ -83,7 +83,7 @@ function createSimulation(seed) {
   };
   const closing = source.lastIndexOf('})();');
   assert.ok(closing >= 0, 'game closure should be located');
-  const instrumented = source.slice(0, closing) + 'globalThis.__orbitTest={state,challenges,skins,update,start,switchLane,spawnObstacle,obstacleHitAngle,angleDiff,burst,MAX_PARTICLES};' + source.slice(closing);
+  const instrumented = source.slice(0, closing) + 'globalThis.__orbitTest={state,challenges,skins,update,start,switchLane,spawnObstacle,obstacleHitAngle,angleDiff,burst,activatePulse,MAX_PARTICLES};' + source.slice(closing);
   assert.notEqual(instrumented, source, 'test instrumentation must attach to the game closure');
   vm.runInNewContext(instrumented, sandbox, { timeout: 1000 });
   return { game: sandbox.__orbitTest, elements };
