@@ -103,6 +103,16 @@ test('CrazyGames leaderboard is invitation-gated and uses SDK v3 encrypted score
   assert.match(js, /state\.challengeIndex===null&&!state\.bossRushMode\)void submitPlatformScore\(state\.score\)/);
 });
 
+test('CrazyGames cloud save migration and local fallback are wired', () => {
+  const js = read('game.js');
+  const readme = read('README.md');
+  assert.match(js, /function migrateLegacySaves\(data\)/);
+  assert.match(js, /data\.getItem\(key\)===null/);
+  assert.match(js, /platformData=data/);
+  assert.match(js, /function hydrateSavedProgress\(\)/);
+  assert.match(readme, /CrazyGames cloud saves/);
+});
+
 test('Boss Rush is wired into the sector menu and has a dedicated nine-core completion gate', () => {
   const html = read('index.html');
   const js = read('game.js');
