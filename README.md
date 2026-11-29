@@ -78,3 +78,7 @@ The hangar now contains twelve original ship signatures with unique Canvas silho
 ### Pilot progression and achievements
 
 Runs award pilot XP based on survival time, shard collection and sector clears. XP advances through increasingly demanding levels. Six permanent achievements reward first flight, shard milestones, maximum combo, pulse use, six unique sector clears and stabilizing Reactor Zero. XP, milestones and achievement unlocks are saved locally; no account or external service is required.
+
+### Daily contracts and login streak
+
+Three rotating daily contracts track shards, survival time and score across multiple runs. Each objective grants credits once per local calendar day. Opening the game grants a daily visit bonus; consecutive calendar-day visits increase the reward up to a capped amount. A missed day resets the streak. Daily progress and visit history are stored locally in the browser.
