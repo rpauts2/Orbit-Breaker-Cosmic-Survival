@@ -66,3 +66,7 @@ Automated syntax, runtime, simulation and Chromium browser checks pass on the cu
 ### Patrol drones
 
 Later mixed sectors (from sector 7) and Endless Survival introduce an original patrol-drone hazard. Its four animated rotor arms are rendered in Canvas, its angular drift is capped, and its collision window accounts for the rotor silhouette. Mine-only and gate-only sector patterns remain unchanged.
+
+### Sector atmosphere
+
+Each campaign sector has a distinct color palette for its orbital lanes, reactor halo, stars and background haze. Endless Survival cycles through the same twelve palettes every 18 seconds. The atmosphere is drawn procedurally in Canvas and reuses the cached background gradients.
