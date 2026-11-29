@@ -26,8 +26,9 @@ A premium-feeling, readable orbital arcade game: one-button movement, two orbit 
 ## Current implementation baseline (29 Nov 2026 — second gameplay package)
 - The four hangar ships now have distinct original silhouettes in both the in-game Canvas renderer and SVG previews.
 - Endless Survival periodically triggers a six-second Ion Surge, increasing shard opportunities and awarding bonus points for event pickups. Sector trial tuning remains unchanged.
-- Sector 12, REACTOR ZERO, now has a distinct boss presentation and three alternating-lane attacks. Each attack is telegraphed, and spawn placement checks the opposite orbit for a safe route.
-- CI includes tests for ship silhouettes, event timing/isolation and boss attack scheduling.
+- Sector 12, REACTOR ZERO, now has a three-phase reactor boss encounter. Each phase telegraphs an alternating-lane strike, then drops a reactor core on the opposite orbit; collecting all three cores damages and stabilizes the reactor.
+- A successful boss clear requires both the sector shard objective and all three core hits, and awards a 75-credit clear bonus plus 1,000 score.
+- CI covers boss telegraphs, opposite-orbit core drops, core collection, phase alternation and clear rewards.
 
 ## Delivery sequence
 ### Phase 1 — Core loop and game feel
