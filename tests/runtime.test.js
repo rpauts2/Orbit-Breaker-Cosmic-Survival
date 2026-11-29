@@ -250,7 +250,7 @@ test('hangar purchases deduct credits and persist ownership and selection', () =
   const phantomButton = grid.children[2].children[3];
   assert.equal(phantomButton.disabled, false);
   phantomButton.click();
-  assert.equal(runtime.localStorage.obCredits, 60);
+  assert.equal(Number(runtime.localStorage.obCredits), 60);
   assert.deepEqual(JSON.parse(runtime.localStorage.obOwnedSkins), ['cyan', 'violet']);
   assert.equal(runtime.localStorage.obShipSkin, 'violet');
 
@@ -446,7 +446,7 @@ test('new hangar ships can be purchased and persist across reloads', () => {
   assert.equal(spectreButton.textContent, '110 CREDITS');
   assert.equal(spectreButton.disabled, false);
   spectreButton.click();
-  assert.equal(runtime.localStorage.obCredits, 0);
+  assert.equal(Number(runtime.localStorage.obCredits), 0);
   assert.equal(runtime.localStorage.obShipSkin, 'spectre');
   assert.ok(JSON.parse(runtime.localStorage.obOwnedSkins).includes('spectre'));
   const reloaded = createRuntime(runtime.localStorage);
