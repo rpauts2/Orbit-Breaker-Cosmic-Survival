@@ -312,7 +312,7 @@ test('final sector schedules three telegraphed boss strikes with alternating lan
   assert.equal(first.lane, 0);
   assert.equal(first.armed, false);
   assert.ok(first.warning > 0);
-  for (let frame = 0; frame < 20 * 30; frame++) game.update(DT);
+  for (let frame = 0; frame < 18 * 30; frame++) game.update(DT);
   assert.ok(state.bossPhase >= 2);
   const bossStrikes = state.obstacles.filter(o => o.type === 'boss');
   assert.ok(bossStrikes.some(o => o.lane === 1), 'second strike alternates to the outer orbit');
