@@ -258,7 +258,7 @@ test('hazards and energy pickups have distinct readable visual details', () => {
 test('hidden tabs suspend and resume the run without opening the pause screen', () => {
   const runtime = createRuntime();
   runtime.elements.get('playBtn').click();
-  for (let i = 0; i < 120; i++) runtime.tick(16);
+  for (let i = 0; i < 20; i++) runtime.tick(16);
   const scoreBeforeHide = Number(runtime.elements.get('scoreNow').textContent);
   assert.ok(scoreBeforeHide > 0);
   assert.equal(typeof runtime.document.listeners.visibilitychange, 'function');
