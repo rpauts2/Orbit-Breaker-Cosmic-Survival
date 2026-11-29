@@ -57,7 +57,7 @@ try{const saved=JSON.parse(localStorage.obDailyProgress||'{}');if(saved.date===k
 function saveDaily(){localStorage.obDailyProgress=JSON.stringify({date:state.dailyDate,...state.dailyProgress,claimed:state.dailyClaimed});localStorage.obDailyStreak=state.dailyStreak}
 function recordDailyVisit(date=new Date()){
 const today=localDayKey(date),last=localStorage.obDailyLastVisit||'';
-if(last!==today){const yesterday=new Date(dayNumber(date)*86400000-86400000),yesterdayKey=localDayKey(yesterday);state.dailyStreak=last===yesterdayKey?state.dailyStreak+1:1;
+if(last!==today){const yesterday=new Date(date);yesterday.setDate(yesterday.getDate()-1);const yesterdayKey=localDayKey(yesterday);state.dailyStreak=last===yesterdayKey?state.dailyStreak+1:1;
 const reward=20+Math.min(6,state.dailyStreak-1)*5;state.credits+=reward;localStorage.obCredits=state.credits;localStorage.obDailyLastVisit=today;localStorage.obDailyStreak=state.dailyStreak;state.dailyVisitReward=reward}
 ensureDailyDate(date);saveDaily();return state.dailyVisitReward||0
 }
