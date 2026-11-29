@@ -62,3 +62,7 @@ Official docs: https://docs.crazygames.com/sdk/intro/
 ## Status
 
 Automated syntax, runtime, simulation and Chromium browser checks pass on the current main branch. CrazyGames Preview, QATool, physical-device testing and final upload verification remain required before submission.
+
+### Patrol drones
+
+Later mixed sectors (from sector 7) and Endless Survival introduce an original patrol-drone hazard. Its four animated rotor arms are rendered in Canvas, its angular drift is capped, and its collision window accounts for the rotor silhouette. Mine-only and gate-only sector patterns remain unchanged.
