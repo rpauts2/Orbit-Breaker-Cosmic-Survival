@@ -259,6 +259,6 @@ test('consecutive shard pickups build a capped combo and award bonus score', () 
   }
   assert.equal(state.combo, 5, 'combo multiplier must cap at x5');
   assert.equal(state.shards, 7);
-  assert.equal(state.comboBonus, 35 + 70 + 105 + 140 + 140);
+  assert.equal(state.comboBonus, 35 + 70 + 105 + 140 + 140 + 140);
   assert.ok(state.score >= state.shards * 35 + state.comboBonus);
 });
