@@ -17,6 +17,12 @@ A premium-feeling, readable orbital arcade game: one-button movement, two orbit 
 4. Fast retry: a run ends, shows score/reward/progress, and offers one-click restart.
 5. Long-term goals: sector clears, cosmetics, daily challenges, boss encounters and leaderboards.
 
+## Current implementation baseline (29 Nov 2026)
+- Shard-chain combo is implemented: consecutive pickups within 4.25 seconds raise the score multiplier to x5.
+- Defensive pulse is implemented: four collected shards charge a one-hit shield with a 4.5-second activation window and a short post-hit grace period.
+- Player ship and hangar preview use original vector geometry; hazards and reactor visuals remain custom Canvas drawings.
+- Node smoke/simulation tests and Chromium browser tests pass on the current main branch.
+
 ## Delivery sequence
 ### Phase 1 — Core loop and game feel
 - Audit spawn fairness, collision readability, speed/density curve and reward cadence.
