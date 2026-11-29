@@ -74,3 +74,7 @@ Each campaign sector has a distinct color palette for its orbital lanes, reactor
 ### Expanded ship hangar
 
 The hangar now contains twelve original ship signatures with unique Canvas silhouettes and matching SVG previews. The eight new cosmetic ships cost 40–110 credits, keeping collection progress accessible through normal runs. Existing ownership and equipped-ship saves remain compatible.
+
+### Pilot progression and achievements
+
+Runs award pilot XP based on survival time, shard collection and sector clears. XP advances through increasingly demanding levels. Six permanent achievements reward first flight, shard milestones, maximum combo, pulse use, six unique sector clears and stabilizing Reactor Zero. XP, milestones and achievement unlocks are saved locally; no account or external service is required.
