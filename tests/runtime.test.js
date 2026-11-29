@@ -315,7 +315,7 @@ test('hangar ships use four distinct original silhouettes', () => {
   for (const id of ['cyan', 'violet', 'amber', 'crimson']) assert.match(source, new RegExp("id:'" + id + "'.*body:'M", 's'));
   assert.match(source, /ship\.id==='violet'/);
   assert.match(source, /ship\.id==='amber'/);
-  assert.match(source, /ship\.id==='crimson'/);
+  assert.match(source, /id:'crimson'.*body:'M32 2 38 25 35 43/s);
 });
 
 test('ion surge event is surfaced in the HUD and disabled in sector trials', () => {
