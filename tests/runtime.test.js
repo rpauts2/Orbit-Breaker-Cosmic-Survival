@@ -253,3 +253,34 @@ test('hazards and energy pickups have distinct readable visual details', () => {
   assert.match(source, /ctx\.arc\(0,0,sz\+3\+Math\.sin\(p\.phase\)\*\.8,0,TAU\)/);
 });
 
+
+
+test('hidden tabs suspend and resume the run without opening the pause screen', () => {
+  const runtime = createRuntime();
+  runtime.elements.get('playBtn').click();
+  for (let i = 0; i < 120; i++) runtime.tick(16);
+  const scoreBeforeHide = Number(runtime.elements.get('scoreNow').textContent);
+  assert.ok(scoreBeforeHide > 0);
+  assert.equal(typeof runtime.document.listeners.visibilitychange, 'function');
+
+  runtime.document.hidden = true;
+  runtime.document.listeners.visibilitychange();
+  for (let i = 0; i < 20; i++) runtime.tick(1000);
+  assert.equal(Number(runtime.elements.get('scoreNow').textContent), scoreBeforeHide,
+    'gameplay time and score must remain frozen while the document is hidden');
+  assert.equal(runtime.elements.get('hudScreen').classList.contains('active'), true);
+  assert.equal(runtime.elements.get('pauseScreen').classList.contains('active'), false);
+
+  runtime.document.hidden = false;
+  runtime.document.listeners.visibilitychange();
+  for (let i = 0; i < 90; i++) runtime.tick(16);
+  assert.ok(Number(runtime.elements.get('scoreNow').textContent) > scoreBeforeHide,
+    'gameplay should continue after the tab becomes visible again');
+});
+
+test('CrazyGames muteAudio setting has priority and ad mute is isolated from player preference', () => {
+  assert.match(source, /state\.sdkMuted=!!game\?\.settings\?\.muteAudio/);
+  assert.match(source, /addSettingsChangeListener\?\.\(settings=>\{state\.sdkMuted=!!settings\?\.muteAudio\}\)/);
+  assert.match(source, /function sound\(\)\{if\(state\.muted\|\|state\.sdkMuted\|\|state\.adMuted\|\|state\.adPending\)return/);
+  assert.match(source, /adStarted:\(\)=>\{state\.adMuted=true\}/);
+});
