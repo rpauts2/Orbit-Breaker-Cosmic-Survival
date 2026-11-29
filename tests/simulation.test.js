@@ -140,11 +140,7 @@ function driveRun(simulation, sectorIndex) {
     collected,
     maxConcurrentObstacles,
     credits: state.shards,
-    finishState: { mode: state.mode, lane: state.lane, angle: Number(state.angle.toFixed(3)),
-      invulnerability: Number(state.invuln.toFixed(3)),
-      remaining: state.obstacles.slice(0, 5).map(o => ({ lane: o.lane, type: o.type,
-        distance: Number(forwardDistance(state.angle, o.angle).toFixed(3)), angle: Number(o.angle.toFixed(3)) })) }
-  };
+    };
 }
 
 
@@ -181,11 +177,9 @@ test('deterministic evasive runs can clear each sector and meet shard objectives
     let minShards = Infinity;
     let totalShards = 0;
     let totalSwitches = 0;
-    const seedDetails = [];
     for (let seed = 1; seed <= samplesPerSector; seed++) {
       const result = driveRun(createSimulation(seed * 101 + sector * 1009), sector);
       if (result.won) wins++;
-      if (sector === 0) seedDetails.push({ seed, won: result.won, elapsed: Number(result.elapsed.toFixed(2)), shards: result.shards, switches: result.switches, finishState: result.finishState });
       minShards = Math.min(minShards, result.shards);
       totalShards += result.shards;
       totalSwitches += result.switches;
@@ -195,9 +189,10 @@ test('deterministic evasive runs can clear each sector and meet shard objectives
       wins: wins + '/' + samplesPerSector,
       minimumShards: minShards,
       averageShards: Number((totalShards / samplesPerSector).toFixed(2)),
-      averageLaneSwitches: Number((totalSwitches / samplesPerSector).toFixed(1)),
-      ...(sector === 0 ? { sampleDetails: seedDetails } : {})
+      averageLaneSwitches: Number((totalSwitches / samplesPerSector).toFixed(1))
     });
+    assert.ok(wins >= Math.ceil(samplesPerSector * 0.75),
+      'sector ' + (sector + 1) + ' should clear in at least 75% of controlled runs; got ' + wins + '/' + samplesPerSector);
   }
   t.diagnostic('Sector simulation: ' + JSON.stringify(report));
 });
@@ -215,5 +210,6 @@ test('pickup economy simulation quantifies progress toward all cosmetic ships', 
   t.diagnostic('Final-sector reward simulation: ' + runsMeetingObjective + '/' + runs +
     ' clears, average ' + averageCredits.toFixed(2) + ' credits/run; 360 credits require about ' +
     (averageCredits > 0 ? (360 / averageCredits).toFixed(1) : 'unreachable') + ' comparable runs.');
-  assert.ok(averageCredits > 0, 'simulation should collect at least some credits');
+  assert.ok(runsMeetingObjective >= Math.ceil(runs * 0.6), 'at least 60% of controlled final-sector runs should clear');
+  assert.ok(averageCredits >= 15, 'a successful late-sector run should produce at least 15 credits on average');
 });
