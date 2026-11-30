@@ -65,7 +65,9 @@ test('cosmetic hangar has twelve earnable persistent ship signatures', () => {
   const js = read('game.js');
   assert.match(html, /id="shopScreen"/);
   assert.match(html, /id="shopGrid"/);
-  assert.equal((js.match(/cost:/g) || []).length, 12);
+  const skins = js.match(/const skins=(\\[[\\s\\S]*?\\]);/);
+  assert.ok(skins);
+  assert.equal((skins[1].match(/cost:/g) || []).length, 12);
   assert.match(js, /localStorage\.obOwnedSkins/);
   assert.match(js, /localStorage\.obShipSkin/);
 });
