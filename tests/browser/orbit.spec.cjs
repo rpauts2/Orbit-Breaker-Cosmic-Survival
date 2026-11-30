@@ -98,19 +98,25 @@ test('CrazyGames cloud save restores cloud progress and migrates legacy local pr
     localStorage.setItem('obShipSkin', 'cyan');
     localStorage.setItem('cg:obCredits', '100');
   });
-  await page.route(/crazygames-sdk-v3\.js/, route => route.fulfill({
-    status: 200,
-    contentType: 'application/javascript',
-    body: `window.CrazyGames={SDK:{environment:"preview",init:async()=>{},game:{},data:{
-      getItem:key=>localStorage.getItem("cg:"+key),
-      setItem:(key,value)=>localStorage.setItem("cg:"+key,String(value)),
-      removeItem:key=>localStorage.removeItem("cg:"+key)
-    }}};`
-  }));
-  const pageErrors = [];
+  await page.route('**/*', route => {
+    if (route.request().url().includes('crazygames-sdk-v3.js')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/javascript',
+        body: \`window.CrazyGames={SDK:{environment:"preview",init:async()=>{},game:{},data:{
+          getItem:key=>localStorage.getItem("cg:"+key),
+          setItem:(key,value)=>localStorage.setItem("cg:"+key,String(value)),
+          removeItem:key=>localStorage.removeItem("cg:"+key)
+        }}};\`
+      });
+    }
+    return route.continue();
+  });  const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.goto('/');
   await expect(page.locator('#homeScreen')).toHaveClass(/active/);
+  expect(await page.evaluate(() => window.CrazyGames?.SDK?.environment)).toBe('preview');
+  expect(await page.evaluate(() => window.CrazyGames?.SDK?.data?.getItem('obCredits'))).toBe('100');
   await expect(page.locator('#shardsHome')).toHaveText('100');
   await expect(page.locator('#bestHome')).toHaveText('800');
   expect(await page.evaluate(() => localStorage.getItem('cg:obBest'))).toBe('800');
