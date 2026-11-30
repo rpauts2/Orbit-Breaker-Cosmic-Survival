@@ -534,3 +534,20 @@ test('seasonal market renders three featured cosmetics with a one-time completio
   assert.match(seasonal.children[1].textContent,/COLLECTION 0.3/);
   assert.ok(runtime.game.state.seasonClaims&&typeof runtime.game.state.seasonClaims==='object');
 });
+
+
+test('home screen displays total cosmetic collection progress and opens the hangar', () => {
+  const runtime=createRuntime({obOwnedSkins:'["cyan","violet"]',obOwnedTrails:'["ion"]',obOwnedReactors:'["violet"]'});
+  const count=runtime.elements.get('collectionHomeCount');
+  assert.equal(count.textContent,'4 / 28');
+  assert.equal(runtime.elements.get('collectionHomeFill').style.width,'14.285714285714285%');
+  runtime.elements.get('collectionHomeBtn').click();
+  assert.ok(runtime.elements.get('shopScreen').classList.contains('active'));
+});
+
+test('home collection progress updates when a new cosmetic is purchased', () => {
+  const runtime=createRuntime({obCredits:'120'});
+  runtime.elements.get('shopBtn').click();
+  runtime.elements.get('shopGrid').children[3].children[1].children[5].click();
+  assert.equal(runtime.elements.get('collectionHomeCount').textContent,'2 / 28');
+});
