@@ -481,3 +481,30 @@ test('daily contracts screen shows three missions and visit streak', () => {
   runtime.elements.get('dailyBack').click();
   assert.equal(runtime.elements.get('homeScreen').classList.contains('active'), true);
 });
+
+
+test('expanded marketplace offers three collectible cosmetic categories with equip and save', () => {
+  const runtime=createRuntime({obCredits:'1200'});
+  runtime.elements.get('shopBtn').click();
+  let grid=runtime.elements.get('shopGrid');
+  assert.equal(grid.children.length,3,'balance, category tabs and item grid');
+  assert.equal(grid.children[2].children.length,12,'twelve ship skins');
+  grid.children[1].children[1].click();
+  grid=runtime.elements.get('shopGrid');
+  assert.equal(grid.children[2].children.length,8,'eight exhaust trails');
+  const plasma=grid.children[2].children[1].children[3];
+  assert.equal(plasma.textContent,'70 CREDITS');
+  plasma.click();
+  assert.equal(runtime.localStorage.obTrailSkin,'plasma');
+  assert.ok(JSON.parse(runtime.localStorage.obOwnedTrails).includes('plasma'));
+  grid.children[1].children[2].click();
+  grid=runtime.elements.get('shopGrid');
+  assert.equal(grid.children[2].children.length,8,'eight reactor cores');
+  const azure=grid.children[2].children[1].children[3];
+  azure.click();
+  assert.equal(runtime.localStorage.obReactorSkin,'cyan');
+  assert.ok(JSON.parse(runtime.localStorage.obOwnedReactors).includes('cyan'));
+  const reload=createRuntime(runtime.localStorage);reload.elements.get('shopBtn').click();
+  assert.equal(reload.localStorage.obTrailSkin,'plasma');
+  assert.equal(reload.localStorage.obReactorSkin,'cyan');
+});
