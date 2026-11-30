@@ -87,3 +87,17 @@ test('Rift Protocols are five distinct level-gated playstyles with a safe defaul
 test('each Rift Protocol modifies a distinct gameplay system', () => {
   for (const id of ['magnet','phase','capacitor','combo','ion']) assert.ok(source.includes("activeProtocol().id==='"+id+"'"), id+' should affect gameplay');
 });
+
+
+test('cosmetic marketplace has balanced price ladders and free starter equipment', () => {
+  for(const name of ['trails','reactors']){
+    const match=source.match(new RegExp('const '+name+'=(\\[[\\s\\S]*?\\]);'));
+    assert.ok(match,name+' catalog should exist');
+    const items=Function('return '+match[1])();
+    assert.equal(items.length,8);
+    assert.equal(items.filter(item=>item.cost===0).length,1);
+    assert.ok(items.every(item=>item.name&&item.desc&&item.color));
+    assert.deepEqual(items.map(item=>item.cost),[...items.map(item=>item.cost)].sort((a,b)=>a-b));
+  }
+  assert.match(source, /'obOwnedTrails','obTrailSkin','obOwnedReactors','obReactorSkin'/);
+});
