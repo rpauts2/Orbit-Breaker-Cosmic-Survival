@@ -103,7 +103,7 @@ test('CrazyGames cloud save restores cloud progress and migrates legacy local pr
       return route.fulfill({
         status: 200,
         contentType: 'application/javascript',
-        body: "window.CrazyGames={SDK:{environment:'preview',init:async()=>{},game:{},data:{getItem:key=>localStorage.getItem('cg:'+key),setItem:(key,value)=>localStorage.setItem('cg:'+key,String(value)),removeItem:key=>localStorage.removeItem('cg:'+key)}}};"
+        body: "window.__orbitCloud=new Map([['obCredits','100']]);window.CrazyGames={SDK:{environment:'preview',init:async()=>{},game:{},data:{getItem:key=>window.__orbitCloud.has(key)?window.__orbitCloud.get(key):null,setItem:(key,value)=>window.__orbitCloud.set(key,String(value)),removeItem:key=>window.__orbitCloud.delete(key)}}};"
       });
     }
     return route.continue();
@@ -116,11 +116,11 @@ test('CrazyGames cloud save restores cloud progress and migrates legacy local pr
   expect(await page.evaluate(() => window.CrazyGames?.SDK?.data?.getItem('obCredits'))).toBe('100');
   await expect(page.locator('#shardsHome')).toHaveText('100');
   await expect(page.locator('#bestHome')).toHaveText('800');
-  expect(await page.evaluate(() => localStorage.getItem('cg:obBest'))).toBe('800');
+  expect(await page.evaluate(() => window.__orbitCloud.get('obBest'))).toBe('800');
   await page.locator('#shopBtn').click();
   await page.locator('.shop-card button').nth(1).click();
-  expect(await page.evaluate(() => localStorage.getItem('cg:obCredits'))).toBe('40');
-  expect(await page.evaluate(() => localStorage.getItem('cg:obShipSkin'))).toBe('violet');
+  expect(await page.evaluate(() => window.__orbitCloud.get('obCredits'))).toBe('40');
+  expect(await page.evaluate(() => window.__orbitCloud.get('obShipSkin'))).toBe('violet');
   expect(pageErrors).toEqual([]);
 });
 
