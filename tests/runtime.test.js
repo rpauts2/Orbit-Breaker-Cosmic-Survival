@@ -171,7 +171,7 @@ test('CrazyGames Data Module migrates legacy saves, preserves existing cloud val
   assert.equal(JSON.stringify(runtime.game.state.ownedSkins), '["cyan"]');
 
   runtime.elements.get('shopBtn').click();
-  runtime.elements.get('shopGrid').children[2].children[1].children[3].click();
+  runtime.elements.get('shopGrid').children[3].children[1].children[5].click();
   assert.equal(cloud.get('obCredits'), '40');
   assert.equal(cloud.get('obShipSkin'), 'violet');
   assert.ok(JSON.parse(cloud.get('obOwnedSkins')).includes('violet'));
@@ -259,7 +259,7 @@ test('hangar purchases deduct credits and persist ownership and selection', () =
   reloaded.elements.get('shopBtn').click();
   grid = reloaded.elements.get('shopGrid');
   assert.equal(grid.children[3].children[1].children[5].textContent, 'EQUIPPED');
-  assert.equal(grid.children[2].children[1].children[3].disabled, true);
+  assert.equal(grid.children[3].children[1].children[5].disabled, true);
 });
 
 test('corrupt saved economy and unlock values fall back safely', () => {
@@ -442,7 +442,7 @@ test('new hangar ships can be purchased and persist across reloads', () => {
   const runtime = createRuntime({ obCredits: '110' });
   runtime.elements.get('shopBtn').click();
   let grid = runtime.elements.get('shopGrid');
-  assert.equal(grid.children[2].children.length, 12, 'twelve ship cards');
+  assert.equal(grid.children[3].children.length, 12, 'twelve ship cards');
   const spectreButton = grid.children[3].children[11].children[5];
   assert.equal(spectreButton.textContent, '110 CREDITS');
   assert.equal(spectreButton.disabled, false);
@@ -453,7 +453,7 @@ test('new hangar ships can be purchased and persist across reloads', () => {
   const reloaded = createRuntime(runtime.localStorage);
   reloaded.elements.get('shopBtn').click();
   grid = reloaded.elements.get('shopGrid');
-  assert.equal(grid.children[2].children[11].children[3].textContent, 'EQUIPPED');
+  assert.equal(grid.children[3].children[11].children[5].textContent, 'EQUIPPED');
 });
 
 
