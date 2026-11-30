@@ -89,7 +89,7 @@ function createSimulation(seed) {
   };
   const closing = source.lastIndexOf('})();');
   assert.ok(closing >= 0, 'game closure should be located');
-  const instrumented = source.slice(0, closing) + 'globalThis.__orbitTest={state,challenges,skins,sectorThemes,activeTheme,achievementDefs,bossWaveColor,startBossRush,pilotProgress,awardPilotProgress,finish,update,start,activeDailyTasks,ensureDailyDate,recordDailyVisit,updateDailyProgress,switchLane,spawnObstacle,obstacleHitAngle,angleDiff,burst,activatePulse,MAX_PARTICLES};' + source.slice(closing);
+  const instrumented = source.slice(0, closing) + 'globalThis.__orbitTest={state,challenges,skins,sectorThemes,activeTheme,achievementDefs,bossWaveColor,startBossRush,pilotProgress,awardPilotProgress,finish,update,start,activeDailyTasks,ensureDailyDate,recordDailyVisit,updateDailyProgress,switchLane,spawnObstacle,obstacleHitAngle,angleDiff,burst,activatePulse,runSpeedAt,obstacleSpawnInterval,MAX_PARTICLES};' + source.slice(closing);
   assert.notEqual(instrumented, source, 'test instrumentation must attach to the game closure');
   vm.runInNewContext(instrumented, sandbox, { timeout: 1000 });
   return { game: sandbox.__orbitTest, elements, localStorage };
@@ -149,6 +149,29 @@ function driveRun(simulation, sectorIndex) {
     };
 }
 
+
+test('the first minute uses a gentler speed ramp and readable obstacle intervals', () => {
+  const { game } = createSimulation(12011);
+  const { runSpeedAt, obstacleSpawnInterval } = game;
+  assert.equal(runSpeedAt(0, 1.55, false), 1.55);
+  assert.equal(runSpeedAt(60, 1.55, false), 2.09);
+  assert.equal(runSpeedAt(60, 1.5, true), 1.95);
+  assert.ok(runSpeedAt(120, 1.55, false) > runSpeedAt(60, 1.55, false));
+  assert.equal(runSpeedAt(1000, 1.55, false), 2.85, 'speed must retain its hard cap');
+
+  const openingFast = obstacleSpawnInterval(0, 1, .9);
+  const openingSlow = obstacleSpawnInterval(0, 1, 1.12);
+  const minuteFast = obstacleSpawnInterval(60, 1, .9);
+  const minuteSlow = obstacleSpawnInterval(60, 1, 1.12);
+  assert.ok(openingFast >= 1.18 && openingSlow <= 1.48,
+    'Endless opening interval should stay between 1.18 and 1.48 seconds');
+  assert.ok(minuteFast >= .89 && minuteSlow <= 1.11,
+    'the 60-second Endless interval should stay around one second');
+  assert.equal(obstacleSpawnInterval(60, 1.62, .9), .72,
+    'late campaign pressure must still respect the fair minimum interval');
+  assert.ok(obstacleSpawnInterval(0, .82, .9) > 1.3,
+    'the opening campaign sector should have more breathing room');
+});
 
 test('particle bursts stay within the fixed memory and rendering budget', () => {
   const { game } = createSimulation(77123);
