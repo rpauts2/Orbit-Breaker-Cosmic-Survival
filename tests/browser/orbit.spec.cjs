@@ -167,6 +167,8 @@ for (const viewport of [
 test('small phone hangar keeps every navigation action fully visible', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await openGame(page);
+  const viewportMeta = await page.locator('meta[name="viewport"]').getAttribute('content');
+  expect(viewportMeta).not.toMatch(/user-scalable=no|max-scale=1/);
   const buttons = page.locator('#homeScreen .hero-actions button');
   await expect(buttons).toHaveCount(6);
   const measurements = await buttons.evaluateAll(items => items.map(button => {
