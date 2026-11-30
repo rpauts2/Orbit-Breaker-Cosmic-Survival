@@ -134,3 +134,5 @@ button:active:not(:disabled){transform:translateY(1px);filter:brightness(.94)}
 .shop-card p{min-height:28px}
 .shop-card button{font-size:8px;padding:8px 7px}
 @media(max-width:600px){.shop-items{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.shop-tab{flex:1;padding:9px 5px;font-size:7px}.shop-preview{height:68px}}
+
+.shop-tabs,.shop-items{grid-column:1/-1;width:100%}.shop-items .shop-card{min-width:0}.shop-preview{border-radius:4px}
