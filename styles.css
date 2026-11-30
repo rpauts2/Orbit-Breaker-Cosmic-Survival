@@ -79,3 +79,7 @@ button{-webkit-tap-highlight-color:transparent}
 .daily-card>b{font:8px 'DM Mono';letter-spacing:.7px;color:#b6a2ff}.daily-card.complete>b{color:#5df5ee}
 #dailyReward{display:block;font:8px 'DM Mono';color:#b6a2ff;line-height:1.5}
 @media(max-width:600px){.daily-panel{padding:20px 14px;max-height:82vh}.daily-grid{grid-template-columns:1fr;gap:7px}.daily-card{padding:10px}.daily-card p{min-height:0;margin-bottom:8px}.daily-card h3{font-size:15px}}
+
+
+/* Non-blocking first-run guidance, kept clear of the HUD controls. */
+.tutorial-hint{position:absolute;top:145px;left:50%;transform:translateX(-50%);max-width:min(88vw,420px);padding:10px 15px;border:1px solid #5df5ee55;border-radius:4px;background:#0a1a2de8;box-shadow:0 0 24px #5df5ee18;color:#d9fffc;text-align:center;font:700 9px 'DM Mono',monospace;letter-spacing:1.2px;pointer-events:none;white-space:normal;z-index:2;animation:tutorial-in .25s ease-out}.tutorial-hint[hidden]{display:none}@keyframes tutorial-in{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}@media(max-width:600px){.tutorial-hint{top:155px;padding:8px 11px;font-size:8px;letter-spacing:.7px;max-width:84vw}}
