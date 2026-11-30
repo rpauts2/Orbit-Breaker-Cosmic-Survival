@@ -21,7 +21,7 @@ Do not include the `tests/`, `tools/`, documentation files, or `assets/covers/` 
 - **Controls:** Mouse click / Tap / Space / Arrow Up: switch orbit. Escape / P: pause.
 - **Mobile orientation:** Both. Responsive layout supports portrait and landscape.
 - **Tools used:** ChatGPT, GitHub, original Canvas-generated visuals and vector artwork, CrazyGames HTML5 SDK v3.
-- **External services:** CrazyGames SDK only. No external login, multiplayer, third-party advertising or IAP.
+- **External services:** CrazyGames SDK for platform features and Google Fonts for typography. No external login, multiplayer, third-party advertising or IAP.
 
 ## First-run onboarding
 - [x] Non-blocking contextual hints teach the two-orbit control and core collection objective during the first run.
