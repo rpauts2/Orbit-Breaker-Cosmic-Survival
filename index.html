@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#101522">
+  <title>RAGDOLL RUMBLE</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="game-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Ragdoll Rumble home"><span class="brand-mark">R</span><span>RAGDOLL <b>RUMBLE</b></span></a>
+      <div class="top-meta"><span class="live-dot"></span> PHYSICS ARENA <span class="version">PROTOTYPE 0.1</span></div>
+    </header>
+    <section class="stage">
+      <canvas id="game" aria-label="Ragdoll Rumble fighting arena"></canvas>
+      <div class="hud">
+        <div class="fighter-card player-card"><div class="fighter-name"><span>01</span> YOU</div><div class="health-track"><i id="player-health"></i></div><div class="fighter-sub">ROOKIE BRAWLER</div></div>
+        <div class="round-info"><span>ROUND</span><strong id="round">01</strong><small id="status">FIGHT!</small></div>
+        <div class="fighter-card enemy-card"><div class="fighter-name">DUMMY <span>02</span></div><div class="health-track"><i id="enemy-health"></i></div><div class="fighter-sub">ARENA CHALLENGER</div></div>
+      </div>
+      <div id="overlay" class="overlay">
+        <div class="intro-panel">
+          <div class="eyebrow">WELCOME TO THE PIT</div>
+          <h1>RAGDOLL<br><em>RUMBLE</em></h1>
+          <p>Every hit has weight. Every fall tells a story.</p>
+          <button id="start" class="primary-button">ENTER THE ARENA <span>→</span></button>
+          <div class="controls-hint">A / D MOVE &nbsp;·&nbsp; W JUMP &nbsp;·&nbsp; J PUNCH &nbsp;·&nbsp; K KICK</div>
+        </div>
+      </div>
+      <div id="result" class="result hidden"><span class="eyebrow">MATCH COMPLETE</span><h2 id="result-title">VICTORY</h2><p id="result-copy">The arena is yours.</p><button id="rematch" class="primary-button">FIGHT AGAIN <span>↻</span></button></div>
+      <div class="mobile-controls" aria-label="Touch controls">
+        <div class="move-controls"><button data-key="a">◀</button><button data-key="d">▶</button></div>
+        <div class="action-controls"><button data-key="w">JUMP</button><button data-key="j">PUNCH</button><button data-key="k">KICK</button></div>
+      </div>
+      <div class="bottom-hint"><span>HOLD TO MOVE</span><span>LAND YOUR HITS</span><span>DON'T FALL</span></div>
+    </section>
+    <footer><span>RAGDOLL RUMBLE © 2026</span><span>BUILT FOR THE BEAUTIFUL CHAOS</span></footer>
+  </main>
+  <script src="src/game.js"></script>
+</body>
+</html>
