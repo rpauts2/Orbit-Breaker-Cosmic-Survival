@@ -70,7 +70,7 @@ Automated syntax, runtime, simulation and Chromium browser checks pass on the cu
 
 ### CrazyGames cloud saves
 
-The game uses the official CrazyGames SDK v3 Data Module (`getItem` / `setItem`) after SDK initialization. It synchronizes progression across devices for signed-in players and uses the platform's guest storage for players who are not signed in. Existing browser saves are migrated key-by-key only when the matching cloud key is empty; existing cloud values take precedence to avoid overwriting newer account progress. If the SDK or Data Module is unavailable, the game continues with browser-local storage. The save payload is small and split across the existing progression keys.
+The game uses the official CrazyGames SDK v3 Data Module (`getItem` / `setItem`) after SDK initialization. It synchronizes progression across devices for signed-in players and uses the platform's guest storage for players who are not signed in. Existing browser saves are migrated key-by-key only when the matching cloud key is empty; existing cloud values take precedence to avoid overwriting newer account progress. If the SDK is unavailable, the game continues with browser-local storage. Once the Data Module is active, it is the sole save source; failed reads/writes are logged rather than silently mixing stale local values back into cloud progress. If the Data Module is disabled or initialization fails before activation, the game retains browser-local storage. The save payload is small and split across the existing progression keys.
 
 For submission, enable the CrazyGames Progress Save option and select the Data Module integration. The platform's Data Module debounces writes and enforces a 1 MB total data limit.
 
