@@ -248,7 +248,7 @@ test('hangar purchases deduct credits and persist ownership and selection', () =
   const runtime = createRuntime({ obCredits: '120' });
   runtime.elements.get('shopBtn').click();
   let grid = runtime.elements.get('shopGrid');
-  const phantomButton = grid.children[2].children[1].children[3];
+  const phantomButton = grid.children[3].children[1].children[5];
   assert.equal(phantomButton.disabled, false);
   phantomButton.click();
   assert.equal(Number(runtime.localStorage.obCredits), 60);
@@ -258,7 +258,7 @@ test('hangar purchases deduct credits and persist ownership and selection', () =
   const reloaded = createRuntime(runtime.localStorage);
   reloaded.elements.get('shopBtn').click();
   grid = reloaded.elements.get('shopGrid');
-  assert.equal(grid.children[2].children[1].children[3].textContent, 'EQUIPPED');
+  assert.equal(grid.children[3].children[1].children[5].textContent, 'EQUIPPED');
   assert.equal(grid.children[2].children[1].children[3].disabled, true);
 });
 
@@ -443,7 +443,7 @@ test('new hangar ships can be purchased and persist across reloads', () => {
   runtime.elements.get('shopBtn').click();
   let grid = runtime.elements.get('shopGrid');
   assert.equal(grid.children[2].children.length, 12, 'twelve ship cards');
-  const spectreButton = grid.children[2].children[11].children[3];
+  const spectreButton = grid.children[3].children[11].children[5];
   assert.equal(spectreButton.textContent, '110 CREDITS');
   assert.equal(spectreButton.disabled, false);
   spectreButton.click();
@@ -487,11 +487,11 @@ test('expanded marketplace offers three collectible cosmetic categories with equ
   const runtime=createRuntime({obCredits:'1200'});
   runtime.elements.get('shopBtn').click();
   let grid=runtime.elements.get('shopGrid');
-  assert.equal(grid.children.length,3,'balance, category tabs and item grid');
-  assert.equal(grid.children[2].children.length,12,'twelve ship skins');
+  assert.equal(grid.children.length,5,'balance, tabs, seasonal drop, item grid and collection archive');
+  assert.equal(grid.children[3].children.length,12,'twelve ship skins');
   grid.children[1].children[1].click();
   grid=runtime.elements.get('shopGrid');
-  assert.equal(grid.children[2].children.length,8,'eight exhaust trails');
+  assert.equal(grid.children[3].children.length,8,'eight exhaust trails');
   const plasma=grid.children[2].children[1].children[3];
   assert.equal(plasma.textContent,'70 CREDITS');
   plasma.click();
