@@ -111,3 +111,10 @@ Boss Rush is a separate endgame mode accessed from Sector Missions. It runs thre
 ### Daily contracts and login streak
 
 Three rotating daily contracts track shards, survival time and score across multiple runs. Each objective grants credits once per local calendar day. Opening the game grants a daily visit bonus; consecutive calendar-day visits increase the reward up to a capped amount. A missed day resets the streak. Daily progress and visit history are stored locally in the browser.
+
+
+### Collections and seasonal market
+
+The hangar marketplace includes seven four-piece collections across ships, engine trails and reactor cores. Completing a set grants a one-time credit reward, tracked independently from item ownership. Items also display a rarity tier based on their credit price; rarity is cosmetic and does not change gameplay stats.
+
+A rotating 28-day seasonal drop features one ship, one engine trail and one reactor core at a 20% discount. Owning all three during that cycle grants 120 credits. Seasonal rotation and one-time reward claims are deterministic and saved through the CrazyGames Data Module key list, while already purchased items remain permanently owned after a rotation ends.
