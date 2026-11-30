@@ -96,7 +96,6 @@ test('CrazyGames cloud save restores cloud progress and migrates legacy local pr
     localStorage.setItem('obBest', '800');
     localStorage.setItem('obOwnedSkins', '["cyan"]');
     localStorage.setItem('obShipSkin', 'cyan');
-    localStorage.setItem('cg:obCredits', '100');
   });
   await page.route('**/*', route => {
     if (route.request().url().includes('crazygames-sdk-v3.js')) {
@@ -120,7 +119,9 @@ test('CrazyGames cloud save restores cloud progress and migrates legacy local pr
   await page.locator('#shopBtn').click();
   await page.locator('.shop-card button').nth(1).click();
   expect(await page.evaluate(() => window.__orbitCloud.get('obCredits'))).toBe('40');
+  expect(await page.evaluate(() => localStorage.getItem('obCredits'))).toBe('120');
   expect(await page.evaluate(() => window.__orbitCloud.get('obShipSkin'))).toBe('violet');
+  expect(JSON.parse(await page.evaluate(() => window.__orbitCloud.get('obOwnedSkins')))).toEqual(['cyan', 'violet']);
   expect(pageErrors).toEqual([]);
 });
 
