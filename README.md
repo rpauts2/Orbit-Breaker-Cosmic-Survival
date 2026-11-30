@@ -44,3 +44,6 @@ Open `index.html` in a modern browser, or run `python -m http.server 8000` and v
 - SDK lifecycle and Data Module are integrated; portal upload, progress-save setting, ad policy review, privacy checks and CrazyGames QA are still release gates
 - Mobile touch layout and performance need testing on actual devices
 - Not yet submitted to CrazyGames
+
+## Automated checks
+GitHub Actions runs JavaScript syntax validation and smoke tests for DOM wiring, career/boss content, SDK fallback and controls on pushes and pull requests.
