@@ -24,7 +24,7 @@ test('original cover exporter renders and exports correctly sized artwork', asyn
   ];
   const sourceSizes = await previews.evaluateAll(images => Promise.all(images.map(async img => {
     const svg = await (await fetch(img.src)).text();
-    const match = svg.match(/<svg[^>]*width="(\\d+)"[^>]*height="(\\d+)"/);
+    const match = svg.match(/<svg[^>]*width="(\d+)"[^>]*height="(\d+)"/);
     if (!match) throw new Error('Cover SVG is missing explicit pixel dimensions');
     return { width: Number(match[1]), height: Number(match[2]) };
   })));
