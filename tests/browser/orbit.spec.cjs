@@ -111,6 +111,7 @@ test('CrazyGames cloud save restores cloud progress and migrates legacy local pr
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.goto('/');
   await expect(page.locator('#homeScreen')).toHaveClass(/active/);
+  await expect(page.locator('#playBtn')).toBeEnabled();
   expect(await page.evaluate(() => window.CrazyGames?.SDK?.environment)).toBe('preview');
   expect(await page.evaluate(() => window.CrazyGames?.SDK?.data?.getItem('obCredits'))).toBe('100');
   await expect(page.locator('#shardsHome')).toHaveText('100');
