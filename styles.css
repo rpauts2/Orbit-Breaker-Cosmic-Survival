@@ -170,3 +170,16 @@ button:active:not(:disabled){transform:translateY(1px);filter:brightness(.94)}
  .seasonal-card button{grid-column:2;grid-row:1/3;align-self:center;min-width:92px}
  .collection-grid{grid-template-columns:1fr}
 }
+
+
+/* Compact collection motivation panel on the title screen. */
+.collection-home{width:min(100%,560px);margin:14px auto 0;padding:11px 13px;background:linear-gradient(110deg,#102238,#10152b);border:1px solid #5df5ee55;border-radius:4px;text-align:left;box-shadow:inset 0 0 22px #5df5ee08}
+.collection-home-top,.collection-home-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.collection-home-top{font:700 9px 'DM Mono';letter-spacing:1px;color:#5df5ee}
+.collection-home-top b{color:#f4f7ff;font-size:10px;font-variant-numeric:tabular-nums}
+.collection-home-track{height:5px;margin:8px 0;background:#26344c;border-radius:5px;overflow:hidden}
+.collection-home-track i{display:block;width:0;height:100%;background:linear-gradient(90deg,#5df5ee,#a68aff);box-shadow:0 0 9px #5df5ee;transition:width .25s}
+.collection-home-bottom span{min-width:0;color:#aab8d0;font:7px 'DM Mono';letter-spacing:.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.collection-home-bottom button{flex:none;padding:6px 9px;border:1px solid #5df5ee66;background:#0b1c2b;color:#5df5ee;font:700 8px 'DM Mono';cursor:pointer}
+.collection-home-bottom button:hover{background:#173449}
+@media(max-width:520px){.collection-home{margin-top:10px;padding:9px}.collection-home-bottom span{font-size:6px}.collection-home-bottom button{font-size:7px;padding:6px}}
