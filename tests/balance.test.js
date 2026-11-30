@@ -85,5 +85,5 @@ test('Rift Protocols are five distinct level-gated playstyles with a safe defaul
 });
 
 test('each Rift Protocol modifies a distinct gameplay system', () => {
-  for (const id of ['magnet','phase','capacitor','combo','ion']) assert.ok(source.includes("activeProtocol().id==="+JSON.stringify(id)), id+' should affect gameplay');
+  for (const id of ['magnet','phase','capacitor','combo','ion']) assert.ok(source.includes("activeProtocol().id==='"+id+"'"), id+' should affect gameplay');
 });
