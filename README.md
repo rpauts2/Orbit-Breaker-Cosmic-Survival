@@ -45,3 +45,6 @@ Open `index.html` in a modern browser, or run `python -m http.server 8000` and v
 - SDK lifecycle and Data Module are integrated; portal upload, progress-save setting, ad policy review, privacy checks and CrazyGames QA are still release gates
 - Mobile touch layout and performance need testing on actual devices
 - Not yet submitted to CrazyGames
+
+## Release
+See [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) for local QA and CrazyGames submission steps.
