@@ -25,3 +25,14 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run real browser tests
         run: npx playwright test
+      - name: Build CrazyGames upload package
+        run: npm run build:release
+      - name: Upload CrazyGames build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: orbit-breaker-crazygames-${{ github.sha }}
+          path: |
+            dist/orbit-breaker-crazygames.zip
+            dist/release-manifest.json
+          if-no-files-found: error
+          retention-days: 14
