@@ -49,12 +49,12 @@ function stepRagdoll(f,dt){
 const r=f.ragdoll;if(!r)return;r.life+=dt;
 for(const p of Object.values(r.points)){
 const vx=(p.x-p.px)*Math.pow(.985,dt),vy=(p.y-p.py)*Math.pow(.985,dt);
-p.px=p.x;p.py=p.y;p.x+=vx*dt;p.y+=(vy+.48*dt)*dt;
+p.px=p.x;p.py=p.y;p.x+=(vx+f.vx*.08)*dt;p.y+=(vy+f.vy*.04+.48*dt)*dt;
 if(p.y>H-88){p.y=H-88;p.py=Math.min(p.py,p.y);p.px=p.x-(p.x-p.px)*.35}
 if(p.x<12){p.x=12;p.px=Math.min(p.px,p.x)}if(p.x>W-12){p.x=W-12;p.px=Math.max(p.px,p.x)}
 }
 for(let n=0;n<6;n++)for(const [a,b,len] of r.links){const p=r.points[a],q=r.points[b],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||.001,err=(d-len)/d*.48;p.x+=dx*err;p.y+=dy*err;q.x-=dx*err;q.y-=dy*err}
-const pelvis=r.points.pelvis;f.x=pelvis.x;f.y=pelvis.y+34;
+f.vx*=Math.pow(.86,dt);f.vy*=Math.pow(.86,dt);const pelvis=r.points.pelvis;f.x=pelvis.x;f.y=pelvis.y+34;
 }
 function drawRagdoll(f){
 const p=f.ragdoll&&f.ragdoll.points;if(!p)return;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
