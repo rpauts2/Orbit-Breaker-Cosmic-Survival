@@ -33,28 +33,51 @@ function attack(f,type){if(!active||f.stun>0||f.down>0||f.cool>0||f.attack||f.gu
 function jump(f){if(f.grounded&&f.down<=0&&f.stun<=0&&f.stamina>=10){f.vy=-11.5-career.mobility*.25;f.grounded=false;f.stamina-=10;burst(f.x,f.y-5,'#c7e9ef',5,3);tone('jump')}}
 function dodge(f,dir){if(f.down>0||f.stun>0||f.dodge>0||f.stamina<22)return;f.dodge=13;f.vx=dir*9;f.vy-=1.5;f.stamina-=22;f.guard=0;tone('dodge');burst(f.x,f.y-38,f.color,5,2)}
 function activateRagdoll(f,impulse=1){
-const x=f.x,y=f.y-64,face=f.facing||1;
-const points={
-head:{x,y:y-42,px:x-face*impulse*2,py:y-42-impulse},
-chest:{x,y:y-5,px:x,py:y-5},pelvis:{x,y:y+30,px:x,py:y+30},
-le:{x:x-13,y:y+7,px:x-13,py:y+7},lh:{x:x-34,y:y+22,px:x-34,py:y+22},
-re:{x:x+13,y:y+7,px:x+13,py:y+7},rh:{x:x+34,y:y+22,px:x+34,py:y+22},
-lk:{x:x-15,y:y+49,px:x-15,py:y+49},lf:{x:x-22,y:y+76,px:x-22,py:y+76},
-rk:{x:x+15,y:y+49,px:x+15,py:y+49},rf:{x:x+22,y:y+76,px:x+22,py:y+76}};
-for(const p of Object.values(points)){p.px-=f.vx*.35;p.py-=f.vy*.2}
-const links=[['head','chest',38],['chest','pelvis',35],['chest','le',22],['le','lh',24],['chest','re',22],['re','rh',24],['pelvis','lk',25],['lk','lf',29],['pelvis','rk',25],['rk','rf',29],['le','pelvis',44],['re','pelvis',44]];
-f.ragdoll={points,links,life:0};f.angle=0;f.av=0;
+const x=f.x,y=f.y-64,face=f.facing||1,spin=f.av||face*.08;
+const defs={
+head:[0,-42,14],chest:[0,-5,18],pelvis:[0,30,16],
+le:[-13,7,8],lh:[-34,22,7],re:[13,7,8],rh:[34,22,7],
+lk:[-15,49,9],lf:[-22,76,8],rk:[15,49,9],rf:[22,76,8]};
+const points={};
+for(const [name,[ox,oy,mass]] of Object.entries(defs)){
+const px=x+ox,py=y+oy,rx=ox,ry=oy;
+const kick=impulse*(name==='head'?.65:name==='chest'?.25:rand(.25,.8));
+const tangentX=-ry*spin,tangentY=rx*spin;
+points[name]={x:px,y:py,px:px-(f.vx*.22+face*kick*.16+tangentX*.12),py:py-(f.vy*.12-kick*.12+tangentY*.12),radius:mass};
+}
+const links=[
+['head','chest',38,.9],['chest','pelvis',35,.9],
+['chest','le',22,.72],['le','lh',24,.72],['chest','re',22,.72],['re','rh',24,.72],
+['pelvis','lk',25,.78],['lk','lf',29,.78],['pelvis','rk',25,.78],['rk','rf',29,.78],
+['le','pelvis',44,.18],['re','pelvis',44,.18],
+['lh','pelvis',58,.12],['rh','pelvis',58,.12],
+['lk','chest',61,.1],['rk','chest',61,.1]];
+f.ragdoll={points,links,life:0,spin};
+f.angle=0;f.av=0;
 }
 function stepRagdoll(f,dt){
 const r=f.ragdoll;if(!r)return;r.life+=dt;
-for(const p of Object.values(r.points)){
-const vx=(p.x-p.px)*Math.pow(.985,dt),vy=(p.y-p.py)*Math.pow(.985,dt);
-p.px=p.x;p.py=p.y;p.x+=(vx+f.vx*.08)*dt;p.y+=(vy+f.vy*.04+.48*dt)*dt;
-if(p.y>H-88){p.y=H-88;p.py=Math.min(p.py,p.y);p.px=p.x-(p.x-p.px)*.35}
-if(p.x<12){p.x=12;p.px=Math.min(p.px,p.x)}if(p.x>W-12){p.x=W-12;p.px=Math.max(p.px,p.x)}
+const drag=Math.pow(.992,dt),gravity=.52*dt*dt,floor=H-88;
+for(const [name,p] of Object.entries(r.points)){
+const vx=(p.x-p.px)*drag,vy=(p.y-p.py)*drag;
+p.px=p.x;p.py=p.y;p.x+=vx+f.vx*.025*dt;p.y+=vy+gravity;
+if(p.y+p.radius>floor){p.y=floor-p.radius;p.py=p.y-Math.max(-1,(p.y-p.py)*.18);p.px=p.x-(p.x-p.px)*.72}
+if(p.x<p.radius+8){p.x=p.radius+8;p.px=p.x+Math.abs(p.x-p.px)*.35}
+if(p.x>W-p.radius-8){p.x=W-p.radius-8;p.px=p.x-Math.abs(p.x-p.px)*.35}
 }
-for(let n=0;n<6;n++)for(const [a,b,len] of r.links){const p=r.points[a],q=r.points[b],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||.001,err=(d-len)/d*.48;p.x+=dx*err;p.y+=dy*err;q.x-=dx*err;q.y-=dy*err}
-f.vx*=Math.pow(.86,dt);f.vy*=Math.pow(.86,dt);const pelvis=r.points.pelvis;f.x=pelvis.x;f.y=pelvis.y+34;
+for(let n=0;n<9;n++){
+for(const [a,b,len,stiffness] of r.links){
+const p=r.points[a],q=r.points[b],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||.001;
+const correction=(d-len)/d*stiffness*.5;
+p.x+=dx*correction;p.y+=dy*correction;q.x-=dx*correction;q.y-=dy*correction;
+}
+}
+// Re-apply floor contacts after the joint solver so feet, hands and head cannot tunnel below the mat.
+for(const p of Object.values(r.points))if(p.y+p.radius>floor){const penetration=p.y+p.radius-floor;p.y-=penetration;p.py-=penetration*.8}
+const pelvis=r.points.pelvis,chest=r.points.chest;
+f.x=pelvis.x;f.y=pelvis.y+34;
+f.vx=(pelvis.x-pelvis.px)*.65;f.vy=(pelvis.y-pelvis.py)*.45;
+f.angle=Math.atan2(chest.y-pelvis.y,chest.x-pelvis.x)+Math.PI/2;
 }
 function drawRagdoll(f){
 const p=f.ragdoll&&f.ragdoll.points;if(!p)return;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
