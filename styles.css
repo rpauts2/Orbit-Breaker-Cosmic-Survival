@@ -83,3 +83,20 @@ button{-webkit-tap-highlight-color:transparent}
 
 /* Non-blocking first-run guidance, kept clear of the HUD controls. */
 .tutorial-hint{position:absolute;top:145px;left:50%;transform:translateX(-50%);max-width:min(88vw,420px);padding:10px 15px;border:1px solid #5df5ee55;border-radius:4px;background:#0a1a2de8;box-shadow:0 0 24px #5df5ee18;color:#d9fffc;text-align:center;font:700 9px 'DM Mono',monospace;letter-spacing:1.2px;pointer-events:none;white-space:normal;z-index:2;animation:tutorial-in .25s ease-out}.tutorial-hint[hidden]{display:none}@keyframes tutorial-in{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}@media(max-width:600px){.tutorial-hint{top:155px;padding:8px 11px;font-size:8px;letter-spacing:.7px;max-width:84vw}}
+
+
+/* Compact phone navigation: keep every hangar action inside the first viewport. */
+@media(max-width:600px){
+  .hero{width:min(560px,92vw);transform:translateY(-14px)}
+  .hero h1{font-size:64px;line-height:.78}
+  .tagline{margin:14px 0 16px}
+  .hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(360px,92vw);gap:7px;margin:0 auto}
+  .hero-actions .primary-btn{grid-column:1/-1}
+  .hero-actions .primary-btn,.hero-actions .secondary-btn{height:40px}
+  .hero-actions .secondary-btn{padding:0 5px;font-size:8px;letter-spacing:.45px;white-space:nowrap}
+  .pilot-home{margin-top:7px;gap:5px 10px}
+  .micro-stats{gap:12px;margin-top:14px}
+  .micro-stats span{font-size:6px;letter-spacing:.45px}
+  .orbit-legend{bottom:60px}
+  .bottom-note{bottom:30px}
+}
