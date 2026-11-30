@@ -160,7 +160,7 @@ else preview.innerHTML='<svg viewBox="0 0 100 70" aria-hidden="true"><circle cx=
 const title=document.createElement('h3');title.textContent=item.name;const desc=document.createElement('p');desc.textContent=item.desc;
 const button=document.createElement('button');button.textContent=selected?'EQUIPPED':isOwned?'EQUIP':item.cost+' CREDITS';button.className=selected?'selected':'';button.disabled=selected||(!isOwned&&state.credits<item.cost);
 button.onclick=()=>{if(!isOwned){state.credits-=item.cost;owned.push(item.id)}if(key==='Ship')state.shipSkin=item.id;else if(key==='Trail')state.trailSkin=item.id;else state.reactorSkin=item.id;
-localStorage.obCredits=state.credits;localStorage['obOwned'+key+'s']=JSON.stringify(owned);localStorage['ob'+key+'Skin']=item.id;updateStats()};
+localStorage.obCredits=state.credits;localStorage[key==='Ship'?'obOwnedSkins':key==='Trail'?'obOwnedTrails':'obOwnedReactors']=JSON.stringify(owned);localStorage['ob'+key+'Skin']=item.id;updateStats()};
 card.append(preview,title,desc,button);list.appendChild(card)});
 grid.appendChild(list);
 }
