@@ -73,7 +73,32 @@ f.vy+=.58*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=Math.pow(f.grounded?.82:.985,dt);if
 if(f.x<26){f.x=26;f.vx=Math.max(0,f.vx)}if(f.x>W-26){f.x=W-26;f.vx=Math.min(0,f.vx)}
 if(f.attack&&f.attack.t>=f.attack.active[0]&&f.attack.t<=f.attack.active[1])hit(f,f===player?enemy:player);
 }
-function ai(dt){if(!active||enemy.down||enemy.stun||enemy.recover)return;const dx=player.x-enemy.x,dist=Math.abs(dx),dir=Math.sign(dx)||-1;enemy.brain+=dt;enemy.facing=dir;if(player.attack&&dist<105&&Math.random()<.08*dt&&enemy.stamina>20){enemy.guard=8;return}if(dist>90){move(enemy,dir,dt);if(enemy.style==='trickster'&&dist<180&&Math.random()<.025*dt)dodge(enemy,-dir)}else if(enemy.cool<=0&&!enemy.attack){if(enemy.style==='tank'&&enemy.stamina>30&&Math.random()<.22)attack(enemy,'heavy');else if(enemy.style==='trickster'&&Math.random()<.4)attack(enemy,'kick');else attack(enemy,'punch')}if(enemy.style==='boss'&&enemy.stamina>25&&dist<145&&Math.random()<.012*dt)attack(enemy,'heavy');if(enemy.style==='trickster'&&player.attack&&dist<110&&Math.random()<.08*dt)dodge(enemy,-dir);if(enemy.grounded&&Math.random()<.006*dt&&dist>130)jump(enemy)}
+function ai(dt){
+if(!active||enemy.down||enemy.stun||enemy.recover)return;
+const dx=player.x-enemy.x,dist=Math.abs(dx),dir=Math.sign(dx)||-1;
+enemy.brain+=dt;enemy.facing=dir;
+const threat=!!(player.attack&&player.attack.t>=player.attack.active[0]-3&&player.attack.t<=player.attack.active[1]+4&&dist<112);
+const inFire=arena.hazards.some(z=>(z.type==='fire'||z.type==='crusher')&&enemy.x>z.x*W-8&&enemy.x<(z.x+z.w)*W+8);
+if(inFire&&dist>105){move(enemy,enemy.x<W/2?-1:1,dt);return}
+if((enemy.x<74&&dir<0)||(enemy.x>W-74&&dir>0)){move(enemy,enemy.x<W/2?1:-1,dt);if(dist<105&&enemy.cool<=0)attack(enemy,'kick');return}
+if(threat&&enemy.stamina>22){
+if(enemy.style==='trickster'&&Math.random()<.58){dodge(enemy,-dir);return}
+if(enemy.style==='tank'||enemy.style==='boss'||Math.random()<.38){enemy.guard=9;return}
+}
+if(enemy.stamina<20&&dist<125){move(enemy,-dir,dt);if(enemy.style==='trickster'&&enemy.stamina>=22)dodge(enemy,-dir);return}
+if(dist>86){move(enemy,dir,dt);if(enemy.style==='trickster'&&dist<170&&enemy.stamina>28&&Math.random()<.018*dt)dodge(enemy,-dir)}
+else if(enemy.cool<=0&&!enemy.attack&&enemy.stamina>=12){
+let choice='punch';
+if(enemy.style==='tank')choice=enemy.stamina>=28&&Math.random()<.62?'heavy':'kick';
+else if(enemy.style==='trickster')choice=enemy.combo%3===2?'heavy':'kick';
+else if(enemy.style==='boss')choice=enemy.stamina>=28&&Math.random()<.48?'heavy':enemy.combo%2?'kick':'punch';
+else if(enemy.combo%3===2&&enemy.stamina>=28)choice='heavy';
+else if(enemy.combo%2===1)choice='kick';
+attack(enemy,choice);
+}
+if(enemy.style==='boss'&&enemy.stamina>30&&dist<145&&enemy.cool<=0&&!enemy.attack&&Math.random()<.035*dt)attack(enemy,'heavy');
+if(enemy.grounded&&enemy.stamina>24&&Math.random()<.004*dt&&dist>145)jump(enemy);
+}
 function controls(dt){if(!active)return;let left=keys.has('a')||keys.has('arrowleft'),right=keys.has('d')||keys.has('arrowright'),guard=keys.has('g');const pad=navigator.getGamepads&&navigator.getGamepads()[0];if(pad){const axis=pad.axes[0]||0;left||=axis<-.25;right||=axis>.25;const pressed=i=>!!(pad.buttons[i]&&pad.buttons[i].pressed),edge=i=>pressed(i)&&!padOld[i];if(edge(0))jump(player);if(edge(2))attack(player,'punch');if(edge(3))attack(player,'kick');if(edge(1))grab();if(edge(5))attack(player,'heavy');if(edge(4))dodge(player,player.facing*-1);guard||=pressed(6)||pressed(7);padOld=pad.buttons.map(b=>b.pressed)}if(left)move(player,-1,dt);if(right)move(player,1,dt);if(guard&&player.stamina>0&&!player.attack&&!player.dodge){player.guard=2;player.stamina=Math.max(0,player.stamina-.16*dt)}}
 function update(dt){controls(dt);ai(dt);physics(player,dt);physics(enemy,dt);player.facing=enemy.x>=player.x?1:-1;enemy.facing=player.x>=enemy.x?1:-1;const gap=enemy.x-player.x;if(Math.abs(gap)<40&&Math.abs(player.y-enemy.y)<70){const push=(40-Math.abs(gap))*.5,dir=Math.sign(gap)||1;player.x-=dir*push;enemy.x+=dir*push;player.vx=Math.min(0,player.vx*dir)*dir;enemy.vx=Math.max(0,enemy.vx*dir)*dir;}for(const f of [player,enemy]){for(const z of arena.hazards){const x=z.x*W,w=z.w*W;if(f.x>x&&f.x<x+w&&f.y>H-100){if(z.type==='fire'||z.type==='crusher'){f.hp=Math.max(0,f.hp-(z.type==='fire'?.24:.12)*dt);f.stun=Math.max(f.stun,2);f.vy-=.2*dt;if(Math.random()<.09*dt)burst(f.x,f.y-10,'#ff8154',2,2)}else if(z.type==='ice')f.vx+=f.facing*.035*dt;else if(z.type==='edge'){f.hp=Math.max(0,f.hp-.4*dt)}}}}if(player.hp<=0)finish(false);if(enemy.hp<=0)finish(true);for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.16*dt;p.vx*=.985;p.life-=dt}particles=particles.filter(p=>p.life>0);shake*=Math.pow(.82,dt);ui.player.style.width=(player.hp/player.maxHp*100)+'%';ui.enemy.style.width=(enemy.hp/enemy.maxHp*100)+'%';if(ui.playerStamina)ui.playerStamina.style.width=player.stamina+'%';if(ui.enemyStamina)ui.enemyStamina.style.width=enemy.stamina+'%'}
 function pose(f){const run=Math.min(1,Math.abs(f.vx)/4),phase=performance.now()*.012*f.vx;const bob=f.grounded?Math.abs(Math.sin(phase))*4*run:0,lean=clamp(f.vx*.035,-.2,.2),atk=f.attack?clamp((f.attack.t-f.attack.active[0]+3)/6,0,1):0;return{bob,lean,atk,arm:f.attack?f.attack.type:'',guard:f.guard>0,step:Math.sin(phase)*12*run}}
