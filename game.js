@@ -121,7 +121,7 @@ state.ownedSkins=Array.isArray(state.ownedSkins)?[...new Set(state.ownedSkins.fi
 function unlockedSector(){return clamp(Math.floor(storedNumber('obUnlocked')),0,challenges.length-1)}
 function renderShop(){const grid=$('shopGrid');if(!grid)return;grid.innerHTML='';const balance=document.createElement('div');balance.className='credits-balance';balance.textContent='AVAILABLE CREDITS: '+state.credits;grid.appendChild(balance);skins.forEach(skin=>{const owned=state.ownedSkins.includes(skin.id),selected=state.shipSkin===skin.id;const card=document.createElement('article');card.className='shop-card';const preview=document.createElement('div');preview.className='ship-preview';preview.style.color=skin.color;preview.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="'+skin.wing+'"/><path d="'+skin.body+'"/><path d="M32 14 36 31 32 38 28 31Z" style="fill:#eaffff;stroke:none"/></svg>';const title=document.createElement('h3');title.textContent=skin.name;const desc=document.createElement('p');desc.textContent=skin.desc;const button=document.createElement('button');button.textContent=selected?'EQUIPPED':owned?'EQUIP':skin.cost+' CREDITS';button.className=selected?'selected':'';button.disabled=selected||(!owned&&state.credits<skin.cost);button.onclick=()=>{if(owned){state.shipSkin=skin.id}else{state.credits-=skin.cost;state.ownedSkins.push(skin.id);state.shipSkin=skin.id}localStorage.obCredits=state.credits;localStorage.obOwnedSkins=JSON.stringify(state.ownedSkins);localStorage.obShipSkin=state.shipSkin;updateStats()};card.append(preview,title,desc,button);grid.appendChild(card)})}
 function renderPilot(){
-const profile=pilotProgress();renderProtocols();const profileUnused=homeFill=$('pilotProgressHome'),detailFill=$('pilotProgress');
+const profile=pilotProgress();renderProtocols();const homeFill=$('pilotProgressHome'),detailFill=$('pilotProgress');
 $('pilotLevelHome').textContent=profile.level;$('pilotXPHome').textContent=profile.current+' / '+profile.next+' XP';homeFill.style.width=(profile.current/profile.next*100)+'%';
 $('pilotLevelText').textContent='PILOT LEVEL '+profile.level;$('pilotXPText').textContent=profile.current+' / '+profile.next+' XP';detailFill.style.width=(profile.current/profile.next*100)+'%';$('achievementCount').textContent=state.earnedAchievements.length+' / '+achievementDefs.length+' UNLOCKED';
 const grid=$('achievementGrid');grid.innerHTML='';
@@ -148,7 +148,7 @@ state.mode='over';state.challengeWon=!!won;state.runs++;
 const bossClear=state.challengeIndex===11&&won,bossRushClear=state.bossRushMode&&won,rewardBonus=bossClear?75:bossRushClear?150:0;
 if(bossClear)state.score+=1000;else if(bossRushClear)state.score+=2500;
 const pilotReward=awardPilotProgress(!!won,bossClear),pilot=pilotProgress(),dailyUnlocked=updateDailyProgress();
-state.best=Math.max(state.best,state.score);const shardCredits=activeProtocol().id==='salvage'?Math.floor(state.shards*1.25):state.shards;state.credits+=shardCredits+rewardBonus;
+state.best=Math.max(state.best,state.score);const shardCredits=state.shards;state.credits+=shardCredits+rewardBonus;
 if(state.bossRushMode){state.bossRushBest=Math.max(state.bossRushBest,state.score);localStorage.obBossRushBest=state.bossRushBest}
 localStorage.obBest=state.best;localStorage.obRuns=state.runs;localStorage.obCredits=state.credits;
 if(state.challenge&&state.challengeIndex!==null&&won){const unlocked=Math.max(unlockedSector(),Math.min(challenges.length-1,state.challengeIndex+1));localStorage.obUnlocked=unlocked}
