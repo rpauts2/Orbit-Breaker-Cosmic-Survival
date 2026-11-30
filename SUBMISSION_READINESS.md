@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-11-30  
 **Source snapshot:** `0e4aced`  
-**Latest fully green browser run:** `1677685` (16/16 Chromium browser tests)
+**Latest fully green browser run:** `0e4aced` (17/17 Chromium browser tests)
 
 ## Confirmed automatically
 
@@ -53,6 +53,6 @@ The repository payload is therefore very small relative to CrazyGames' documente
 ## Release status
 
 **Automated repository checks: passed on the recorded green commits.**  
-**Current mobile viewport/zoom regression run: pending at snapshot time.**  
+**Mobile viewport, zoom-accessibility and font-loading regressions: passed in Chromium.**  
 **CrazyGames Preview and physical-device QA: not yet performed.**  
 Do not treat this repository as submitted or approved until the open manual release gates have been completed.
