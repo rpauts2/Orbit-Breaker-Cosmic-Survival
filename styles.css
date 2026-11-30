@@ -108,3 +108,16 @@ button:active:not(:disabled){transform:translateY(1px);filter:brightness(.94)}
 @supports(height:100dvh){html,body,#app{height:100dvh}}
 @supports(padding:max(0px)){.topbar{padding-top:env(safe-area-inset-top)}.footer{padding-bottom:env(safe-area-inset-bottom)}}
 @media(max-width:380px){.hud-right{gap:5px}.hud-right>span{font-size:7px;letter-spacing:.35px}.pulse-btn{padding:6px 6px;font-size:7px;letter-spacing:.35px}.tutorial-hint{top:145px;max-width:90vw;font-size:7px}}
+
+
+/* Pilot progression: selectable Rift Protocol modules. */
+.protocol-section{margin:16px 0 18px;text-align:left}.protocol-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;font:9px 'DM Mono';letter-spacing:1px;color:#5df5ee}.protocol-heading span{font-size:7px;color:#8795b0;text-align:right}
+.protocol-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.protocol-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:12px;background:linear-gradient(145deg,#14243b,#0d172b);border:1px solid #34445f;border-radius:4px;min-width:0}
+.protocol-card.equipped{border-color:#5df5eeaa;box-shadow:inset 0 0 18px #5df5ee0d}.protocol-card.locked{opacity:.62}
+.protocol-status{font:7px 'DM Mono';letter-spacing:.8px;color:#a68aff}.protocol-card.equipped .protocol-status{color:#5df5ee}
+.protocol-card h3{margin:0;font:700 16px 'Barlow Condensed';letter-spacing:.8px;color:#f3f7ff}
+.protocol-card p{margin:0;color:#aab8d0;font:8px/1.45 'DM Mono';min-height:36px}
+.protocol-card small{color:#8ce2d9;font:7px/1.45 'DM Mono';min-height:22px}
+.protocol-card button{margin-top:auto;width:100%;min-height:30px;font-size:8px}
+@media(max-width:600px){.protocol-grid{grid-template-columns:1fr;gap:7px}.protocol-card{padding:10px;display:grid;grid-template-columns:1fr auto;gap:5px 10px}.protocol-card .protocol-status,.protocol-card h3,.protocol-card p,.protocol-card small{grid-column:1}.protocol-card button{grid-column:2;grid-row:1/5;align-self:center;width:86px}.protocol-card p,.protocol-card small{min-height:0}}
