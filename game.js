@@ -189,9 +189,12 @@ state.dailyDate='';state.dailyProgress={shards:0,survival:0,score:0};state.daily
 }
 function migrateLegacySaves(data){
 const legacy=window.localStorage;
-for(const key of SAVE_KEYS){try{const cloudValue=data.getItem(key);if(cloudValue===null){const localValue=legacy.getItem(key);if(localValue!==null)data.setItem(key,localValue)}}catch(error){console.warn('CrazyGames save migration skipped for '+key,error)}}
+try{
+for(const key of SAVE_KEYS){const cloudValue=data.getItem(key);if(cloudValue===null){const localValue=legacy.getItem(key);if(localValue!==null)data.setItem(key,localValue)}}
 platformData=data;
 hydrateSavedProgress();
+return true;
+}catch(error){console.warn('CrazyGames Data Module unavailable; retaining browser-local saves',error);return false}
 }
 async function initializeSDK(){try{if(!window.CrazyGames?.SDK)return;await window.CrazyGames.SDK.init();state.sdkReady=window.CrazyGames.SDK.environment!=='disabled';if(state.sdkReady){const sdk=window.CrazyGames.SDK,game=sdk.game,data=sdk.data;if(data&&typeof data.getItem==='function'&&typeof data.setItem==='function')migrateLegacySaves(data);else console.info('CrazyGames Data Module unavailable; using local saves');state.sdkMuted=!!game?.settings?.muteAudio;game?.addSettingsChangeListener?.(settings=>{state.sdkMuted=!!settings?.muteAudio});sdkCall('loadingStart');sdkCall('loadingStop')}if(state.sdkReady&&state.mode==='playing')sdkCall('gameplayStart');console.info('CrazyGames SDK ready:',window.CrazyGames.SDK.environment)}catch(e){console.info('CrazyGames SDK unavailable; local mode',e)}}
 function requestMidgameAd(){if(!state.sdkReady||state.adPending||!window.CrazyGames?.SDK?.ad)return;const previousAdMuted=state.adMuted;state.sessionSeconds=0;state.adPending=true;document.body.classList.add('ad-pending');const unlock=()=>{state.adPending=false;state.adMuted=previousAdMuted;document.body.classList.remove('ad-pending')};try{window.CrazyGames.SDK.ad.requestAd('midgame',{adStarted:()=>{state.adMuted=true},adFinished:()=>unlock(),adError:(error)=>{console.info('Midgame ad unavailable',error);unlock()}})}catch(e){console.warn('Midgame ad request failed',e);unlock()}}
