@@ -39,11 +39,29 @@ jobs:
             playwright-report/
           if-no-files-found: ignore
           retention-days: 7
+      - name: Upload validated cover PNGs
+        if: success() && matrix.browser == 'chromium'
+        uses: actions/upload-artifact@v4
+        with:
+          name: orbit-breaker-cover-pngs-${{ github.sha }}
+          path: dist/covers/*.png
+          if-no-files-found: error
+          retention-days: 1
+  package:
+    needs: checks
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/download-artifact@v4
+        with:
+          name: orbit-breaker-cover-pngs-${{ github.sha }}
+          path: dist/covers
       - name: Build CrazyGames upload package
-        if: matrix.browser == 'chromium'
         run: npm run build:release
-      - name: Upload CrazyGames build artifact
-        if: matrix.browser == 'chromium'
+      - name: Upload CrazyGames release artifact
         uses: actions/upload-artifact@v4
         with:
           name: orbit-breaker-crazygames-${{ github.sha }}
