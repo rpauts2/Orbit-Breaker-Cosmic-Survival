@@ -108,10 +108,7 @@ test('CrazyGames cloud save restores cloud progress and migrates legacy local pr
     }
     return route.continue();
   });
-
-    }
-    return route.continue();
-  });  const pageErrors = [];
+  const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.goto('/');
   await expect(page.locator('#homeScreen')).toHaveClass(/active/);
