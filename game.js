@@ -44,7 +44,7 @@ const sectorThemes=[
 {name:'VOID STORM',inner:'#bd8aff',outer:'#ff6f94',accent:'#d2a3ff',star:'#f2e1ff',haze:'#2a183f'},
 {name:'REACTOR ZERO',inner:'#ffbd69',outer:'#a68aff',accent:'#ffd79a',star:'#fff0ca',haze:'#34203d'}
 ];
-const state={sdkReady:false,adPending:false,ownedSkins:(()=>{try{return JSON.parse(localStorage.obOwnedSkins||'[\"cyan\"]')}catch{return ['cyan']}})(),shipSkin:localStorage.obShipSkin||'cyan',ownedTrails:(()=>{try{return JSON.parse(localStorage.obOwnedTrails||'[\"ion\"]')}catch{return ['ion']}})(),trailSkin:localStorage.obTrailSkin||'ion',ownedReactors:(()=>{try{return JSON.parse(localStorage.obOwnedReactors||'[\"violet\"]')}catch{return ['violet']}})(),reactorSkin:localStorage.obReactorSkin||'violet',activeProtocol:localStorage.obProtocol||'magnet',phaseCooldown:0,mode:'home',time:0,last:0,angle:-Math.PI/2,lane:0,speed:1.55,score:0,shards:0,runShards:0,combo:0,comboTimer:0,comboBonus:0,pulseCharge:0,shieldActive:false,shieldTime:0,eventActive:false,eventTimer:0,eventCooldown:22,bossPhase:0,bossCoreHits:0,bossNextAttack:9,best:storedNumber('obBest'),bossRushBest:storedNumber('obBossRushBest'),runs:Math.floor(storedNumber('obRuns')),credits:Math.floor(storedNumber('obCredits')),pilotXP:storedNumber('obPilotXP'),totalShards:Math.floor(storedNumber('obTotalShards')),bestCombo:Math.floor(storedNumber('obBestCombo')),pulseUses:Math.floor(storedNumber('obPulseUses')),clearedSectors:(()=>{try{const saved=JSON.parse(localStorage.obClearedSectors||'[]');return Array.isArray(saved)?saved.filter(Number.isInteger):[]}catch{return []}})(),earnedAchievements:(()=>{try{const saved=JSON.parse(localStorage.obAchievements||'[]');return Array.isArray(saved)?saved.filter(id=>typeof id==='string'):[]}catch{return []}})(),dailyStreak:Math.floor(storedNumber('obDailyStreak')),dailyProgress:{shards:0,survival:0,score:0},dailyClaimed:[],dailyDate:'',tutorialStep:0,tutorialTimer:0,runBestCombo:1,obstacles:[],pickups:[],particles:[],stars:[],shake:0,spawn:0,pickupSpawn:0,elapsed:0,sessionSeconds:0,level:1,challengeIndex:null,challenge:null,challengeWon:false,bossRushMode:false,muted:false,sdkMuted:false,adMuted:false,visibilityPaused:false,raf:0,invuln:0};
+const state={sdkReady:false,adPending:false,ownedSkins:(()=>{try{return JSON.parse(localStorage.obOwnedSkins||'[\"cyan\"]')}catch{return ['cyan']}})(),shipSkin:localStorage.obShipSkin||'cyan',ownedTrails:(()=>{try{return JSON.parse(localStorage.obOwnedTrails||'[\"ion\"]')}catch{return ['ion']}})(),trailSkin:localStorage.obTrailSkin||'ion',ownedReactors:(()=>{try{return JSON.parse(localStorage.obOwnedReactors||'[\"violet\"]')}catch{return ['violet']}})(),reactorSkin:localStorage.obReactorSkin||'violet',collectionClaims:(()=>{try{const v=JSON.parse(localStorage.obCollectionClaims||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{return {}}})(),seasonClaims:(()=>{try{const v=JSON.parse(localStorage.obSeasonClaims||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{return {}}})(),activeProtocol:localStorage.obProtocol||'magnet',phaseCooldown:0,mode:'home',time:0,last:0,angle:-Math.PI/2,lane:0,speed:1.55,score:0,shards:0,runShards:0,combo:0,comboTimer:0,comboBonus:0,pulseCharge:0,shieldActive:false,shieldTime:0,eventActive:false,eventTimer:0,eventCooldown:22,bossPhase:0,bossCoreHits:0,bossNextAttack:9,best:storedNumber('obBest'),bossRushBest:storedNumber('obBossRushBest'),runs:Math.floor(storedNumber('obRuns')),credits:Math.floor(storedNumber('obCredits')),pilotXP:storedNumber('obPilotXP'),totalShards:Math.floor(storedNumber('obTotalShards')),bestCombo:Math.floor(storedNumber('obBestCombo')),pulseUses:Math.floor(storedNumber('obPulseUses')),clearedSectors:(()=>{try{const saved=JSON.parse(localStorage.obClearedSectors||'[]');return Array.isArray(saved)?saved.filter(Number.isInteger):[]}catch{return []}})(),earnedAchievements:(()=>{try{const saved=JSON.parse(localStorage.obAchievements||'[]');return Array.isArray(saved)?saved.filter(id=>typeof id==='string'):[]}catch{return []}})(),dailyStreak:Math.floor(storedNumber('obDailyStreak')),dailyProgress:{shards:0,survival:0,score:0},dailyClaimed:[],dailyDate:'',tutorialStep:0,tutorialTimer:0,runBestCombo:1,obstacles:[],pickups:[],particles:[],stars:[],shake:0,spawn:0,pickupSpawn:0,elapsed:0,sessionSeconds:0,level:1,challengeIndex:null,challenge:null,challengeWon:false,bossRushMode:false,muted:false,sdkMuted:false,adMuted:false,visibilityPaused:false,raf:0,invuln:0};
 const achievementDefs=[
 {id:'first_flight',name:'FIRST FLIGHT',detail:'Complete your first run',reward:25,unlock:()=>state.runs>=1},
 {id:'shard_hunter',name:'SHARD HUNTER',detail:'Collect 50 energy shards in total',reward:50,unlock:()=>state.totalShards>=50},
@@ -141,28 +141,121 @@ const reactors=[
 ];
 function activeTrail(){return trails.find(item=>item.id===state.trailSkin)||trails[0]}
 function activeReactor(){return reactors.find(item=>item.id===state.reactorSkin)||reactors[0]}
+const collections=[
+{id:'nova-squadron',name:'NOVA SQUADRON',category:'ships',items:['cyan','violet','amber','crimson'],reward:100,detail:'The original four flight signatures'},
+{id:'frontier-fleet',name:'FRONTIER FLEET',category:'ships',items:['bastion','comet','oracle','vortex'],reward:130,detail:'Ships built for the outer frontier'},
+{id:'eclipse-wing',name:'ECLIPSE WING',category:'ships',items:['titan','aurora','eclipse','spectre'],reward:160,detail:'Rare silhouettes from the deep void'},
+{id:'engine-spectrum',name:'ENGINE SPECTRUM',category:'trails',items:['ion','plasma','solar','blood'],reward:100,detail:'Four signatures of raw engine power'},
+{id:'deep-space-trails',name:'DEEP SPACE TRAILS',category:'trails',items:['glacier','toxic','prism','nova'],reward:140,detail:'Exhaust trails from beyond the frontier'},
+{id:'reactor-elements',name:'REACTOR ELEMENTS',category:'reactors',items:['violet','cyan','ember','rose'],reward:110,detail:'Four elemental reactor cores'},
+{id:'stellar-cores',name:'STELLAR CORES',category:'reactors',items:['verdant','glacier','gold','prism'],reward:150,detail:'The rarest reactor spectrum'}
+];
+const seasonalCycles=[
+{name:'SOLAR ECLIPSE',ship:'eclipse',trail:'solar',reactor:'gold',accent:'#ffbd69'},
+{name:'FROST FRONTIER',ship:'aurora',trail:'glacier',reactor:'glacier',accent:'#9bdcff'},
+{name:'VOID BLOOM',ship:'vortex',trail:'toxic',reactor:'verdant',accent:'#9bf27c'},
+{name:'PRISM ASCENSION',ship:'spectre',trail:'prism',reactor:'prism',accent:'#ed9cff'}
+];
+function seasonalRotation(date=new Date()){
+const cycle=Math.floor(Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate())/(28*86400000));
+const season=seasonalCycles[((cycle%seasonalCycles.length)+seasonalCycles.length)%seasonalCycles.length];
+return {id:'cycle-'+cycle,number:cycle+1,...season};
+}
+function catalogFor(category){return category==='ships'?skins:category==='trails'?trails:reactors}
+function rarityFor(item){
+if(item.cost>=250)return 'LEGENDARY';
+if(item.cost>=150)return 'EPIC';
+if(item.cost>=80)return 'RARE';
+if(item.cost>=40)return 'UNCOMMON';
+return 'COMMON';
+}
+function collectionOwned(collection){
+const catalog=catalogFor(collection.category);
+const owned=collection.category==='ships'?state.ownedSkins:collection.category==='trails'?state.ownedTrails:state.ownedReactors;
+return collection.items.filter(id=>catalog.some(item=>item.id===id)&&owned.includes(id)).length;
+}
+function claimCollectionRewards(){
+let earned=0;
+for(const collection of collections){
+if(collectionOwned(collection)===collection.items.length&&!state.collectionClaims[collection.id]){
+state.collectionClaims[collection.id]=true;state.credits+=collection.reward;earned+=collection.reward;
+}
+}
+if(earned){localStorage.obCollectionClaims=JSON.stringify(state.collectionClaims);localStorage.obCredits=state.credits}
+return earned;
+}
+function seasonalOwned(season){
+return [state.ownedSkins.includes(season.ship),state.ownedTrails.includes(season.trail),state.ownedReactors.includes(season.reactor)].filter(Boolean).length
+}
+function claimSeasonalReward(season){
+if(seasonalOwned(season)===3&&!state.seasonClaims[season.id]){
+state.seasonClaims[season.id]=true;state.credits+=120;
+localStorage.obSeasonClaims=JSON.stringify(state.seasonClaims);localStorage.obCredits=state.credits;
+return true;
+}
+return false;
+}
 function renderShop(){
 const grid=$('shopGrid');if(!grid)return;grid.innerHTML='';
+claimCollectionRewards();
 const balance=document.createElement('div');balance.className='credits-balance';balance.textContent='AVAILABLE CREDITS: '+state.credits;grid.appendChild(balance);
 const tabs=document.createElement('div');tabs.className='shop-tabs';
 [['ships','STARSHIPS'],['trails','ENGINE TRAILS'],['reactors','REACTOR CORES']].forEach(([id,label])=>{const b=document.createElement('button');b.className='shop-tab'+((state.shopCategory||'ships')===id?' active':'');b.textContent=label;b.onclick=()=>{state.shopCategory=id;renderShop()};tabs.appendChild(b)});grid.appendChild(tabs);
 const list=document.createElement('div');list.className='shop-items';
-const catalog=state.shopCategory==='trails'?trails:state.shopCategory==='reactors'?reactors:skins;
-const owned=state.shopCategory==='trails'?state.ownedTrails:state.shopCategory==='reactors'?state.ownedReactors:state.ownedSkins;
-const equipped=state.shopCategory==='trails'?state.trailSkin:state.shopCategory==='reactors'?state.reactorSkin:state.shipSkin;
-const key=state.shopCategory==='trails'?'Trail':state.shopCategory==='reactors'?'Reactor':'Ship';
+const category=state.shopCategory||'ships',catalog=catalogFor(category);
+const owned=category==='trails'?state.ownedTrails:category==='reactors'?state.ownedReactors:state.ownedSkins;
+const equipped=category==='trails'?state.trailSkin:category==='reactors'?state.reactorSkin:state.shipSkin;
+const key=category==='trails'?'Trail':category==='reactors'?'Reactor':'Ship';
+const season=seasonalRotation(),seasonItem=category==='ships'?season.ship:category==='trails'?season.trail:season.reactor;
+const seasonal=document.createElement('section');seasonal.className='seasonal-market';
+const seasonHeading=document.createElement('div');seasonHeading.className='seasonal-heading';
+const seasonTitle=document.createElement('b');seasonTitle.textContent='SEASONAL DROP · '+season.name;
+const seasonClock=document.createElement('span');seasonClock.textContent='ROTATES EVERY 28 DAYS';seasonHeading.append(seasonTitle,seasonClock);
+const seasonCatalog=[{category:'ships',id:season.ship},{category:'trails',id:season.trail},{category:'reactors',id:season.reactor}];
+const seasonProgress=document.createElement('p');seasonProgress.className='seasonal-progress';seasonProgress.textContent='COLLECTION '+seasonalOwned(season)+'/3 · COMPLETE ALL THREE FOR +120 CREDITS';seasonal.append(seasonHeading,seasonProgress);
+const featured=document.createElement('div');featured.className='seasonal-items';
+for(const entry of seasonCatalog){
+const item=catalogFor(entry.category).find(value=>value.id===entry.id);if(!item)continue;
+const have=(entry.category==='ships'?state.ownedSkins:entry.category==='trails'?state.ownedTrails:state.ownedReactors).includes(item.id);
+const equippedNow=(entry.category==='ships'?state.shipSkin:entry.category==='trails'?state.trailSkin:state.reactorSkin)===item.id;
+const card=document.createElement('article');card.className='seasonal-card';
+const name=document.createElement('b');name.textContent=item.name;
+const type=document.createElement('span');type.textContent=entry.category.toUpperCase()+' · '+(have?'OWNED':'-20% SEASON PRICE');
+const button=document.createElement('button');const price=Math.floor(item.cost*.8);
+button.textContent=equippedNow?'EQUIPPED':have?'OWNED':price+' CREDITS';button.disabled=have||state.credits<price;
+button.onclick=()=>{state.credits-=price;const listOwned=entry.category==='ships'?state.ownedSkins:entry.category==='trails'?state.ownedTrails:state.ownedReactors;listOwned.push(item.id);if(entry.category==='ships')state.shipSkin=item.id;else if(entry.category==='trails')state.trailSkin=item.id;else state.reactorSkin=item.id;localStorage.obCredits=state.credits;localStorage[entry.category==='ships'?'obOwnedSkins':entry.category==='trails'?'obOwnedTrails':'obOwnedReactors']=JSON.stringify(listOwned);localStorage['ob'+(entry.category==='ships'?'Ship':entry.category==='trails'?'Trail':'Reactor')+'Skin']=item.id;claimCollectionRewards();claimSeasonalReward(season);renderShop();updateStats()};
+card.append(name,type,button);featured.append(card);
+}
+seasonal.append(featured);grid.append(seasonal);
 catalog.forEach(item=>{
 const isOwned=owned.includes(item.id),selected=equipped===item.id,card=document.createElement('article');card.className='shop-card';
 const preview=document.createElement('div');preview.className='shop-preview';preview.style.color=item.color;
-if(state.shopCategory==='ships')preview.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="'+item.wing+'"/><path d="'+item.body+'"/><path d="M32 14 36 31 32 38 28 31Z" style="fill:#eaffff;stroke:none"/></svg>';
-else if(state.shopCategory==='trails')preview.innerHTML='<svg viewBox="0 0 120 64" aria-hidden="true"><path d="M12 32 C34 5 54 59 82 32 S105 16 112 32" fill="none" stroke="'+item.color+'" stroke-width="5" stroke-linecap="round"/><circle cx="18" cy="32" r="4" fill="#fff"/><circle cx="61" cy="30" r="3" fill="'+item.color+'"/></svg>';
+if(category==='ships')preview.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="'+item.wing+'"/><path d="'+item.body+'"/><path d="M32 14 36 31 32 38 28 31Z" style="fill:#eaffff;stroke:none"/></svg>';
+else if(category==='trails')preview.innerHTML='<svg viewBox="0 0 120 64" aria-hidden="true"><path d="M12 32 C34 5 54 59 82 32 S105 16 112 32" fill="none" stroke="'+item.color+'" stroke-width="5" stroke-linecap="round"/><circle cx="18" cy="32" r="4" fill="#fff"/><circle cx="61" cy="30" r="3" fill="'+item.color+'"/></svg>';
 else preview.innerHTML='<svg viewBox="0 0 100 70" aria-hidden="true"><circle cx="50" cy="35" r="20" fill="'+item.color+'" opacity=".2"/><circle cx="50" cy="35" r="14" fill="none" stroke="'+item.color+'" stroke-width="4"/><circle cx="50" cy="35" r="6" fill="'+item.color+'"/><path d="M50 4V17M50 53V66M19 35H6M81 35H94" stroke="'+item.color+'" stroke-width="2"/></svg>';
 const title=document.createElement('h3');title.textContent=item.name;const desc=document.createElement('p');desc.textContent=item.desc;
-const button=document.createElement('button');button.textContent=selected?'EQUIPPED':isOwned?'EQUIP':item.cost+' CREDITS';button.className=selected?'selected':'';button.disabled=selected||(!isOwned&&state.credits<item.cost);
-button.onclick=()=>{if(!isOwned){state.credits-=item.cost;owned.push(item.id)}if(key==='Ship')state.shipSkin=item.id;else if(key==='Trail')state.trailSkin=item.id;else state.reactorSkin=item.id;
-localStorage.obCredits=state.credits;localStorage[key==='Ship'?'obOwnedSkins':key==='Trail'?'obOwnedTrails':'obOwnedReactors']=JSON.stringify(owned);localStorage['ob'+key+'Skin']=item.id;updateStats()};
-card.append(preview,title,desc,button);list.appendChild(card)});
+const rarity=document.createElement('small');rarity.className='item-rarity rarity-'+rarityFor(item).toLowerCase();rarity.textContent=rarityFor(item);
+const button=document.createElement('button');const isSeasonal=item.id===seasonItem;const price=isSeasonal?Math.floor(item.cost*.8):item.cost;
+button.textContent=selected?'EQUIPPED':isOwned?'EQUIP':price+' CREDITS';button.className=selected?'selected':'';button.disabled=selected||(!isOwned&&state.credits<price);
+button.onclick=()=>{if(!isOwned){state.credits-=price;owned.push(item.id)}if(key==='Ship')state.shipSkin=item.id;else if(key==='Trail')state.trailSkin=item.id;else state.reactorSkin=item.id;
+localStorage.obCredits=state.credits;localStorage[key==='Ship'?'obOwnedSkins':key==='Trail'?'obOwnedTrails':'obOwnedReactors']=JSON.stringify(owned);localStorage['ob'+key+'Skin']=item.id;
+claimCollectionRewards();claimSeasonalReward(season);renderShop();updateStats()};
+const rarityLine=document.createElement('span');rarityLine.className='shop-rarity-line';rarityLine.textContent=rarityFor(item)+(isSeasonal?' · SEASON -20%':'');
+card.append(preview,rarity,title,desc,rarityLine,button);list.appendChild(card)});
 grid.appendChild(list);
+const collectionPanel=document.createElement('section');collectionPanel.className='collection-panel';
+const collectionTitle=document.createElement('div');collectionTitle.className='collection-title';collectionTitle.textContent='COLLECTION ARCHIVE · SET REWARDS';collectionPanel.append(collectionTitle);
+const collectionGrid=document.createElement('div');collectionGrid.className='collection-grid';
+for(const collection of collections){
+const count=collectionOwned(collection),complete=count===collection.items.length,claimed=!!state.collectionClaims[collection.id];
+const card=document.createElement('article');card.className='collection-card'+(complete?' complete':'');
+const name=document.createElement('b');name.textContent=collection.name;
+const detail=document.createElement('p');detail.textContent=collection.detail;
+const progress=document.createElement('div');progress.className='collection-progress';const fill=document.createElement('i');fill.style.width=(count/collection.items.length*100)+'%';progress.append(fill);
+const status=document.createElement('small');status.textContent=count+'/'+collection.items.length+' ITEMS · '+(claimed?'REWARD CLAIMED':complete?'COMPLETE':'REWARD +'+collection.reward+' CREDITS');
+card.append(name,detail,progress,status);collectionGrid.append(card);
+}
+collectionPanel.append(collectionGrid);grid.append(collectionPanel);
 }
 
 function renderPilot(){
@@ -227,7 +320,7 @@ try{const encryptedScore=await encryptLeaderboardScore(score,key.trim());await s
 catch(error){console.warn('CrazyGames leaderboard submission failed',error);setLeaderboardStatus('LEADERBOARD SUBMISSION FAILED · LOCAL RECORD SAVED');return false}
 }
 function sdkCall(method){if(!state.sdkReady)return;try{const sdk=window.CrazyGames?.SDK;if(sdk?.environment==='disabled')return;sdk?.game?.[method]?.()}catch(e){console.warn('CrazyGames SDK '+method,e)}}
-const SAVE_KEYS=['obBest','obBossRushBest','obRuns','obCredits','obPilotXP','obTotalShards','obBestCombo','obPulseUses','obClearedSectors','obAchievements','obDailyStreak','obDailyProgress','obDailyLastVisit','obTutorialSeen','obOwnedSkins','obShipSkin','obOwnedTrails','obTrailSkin','obOwnedReactors','obReactorSkin','obProtocol','obUnlocked'];
+const SAVE_KEYS=['obBest','obBossRushBest','obRuns','obCredits','obPilotXP','obTotalShards','obBestCombo','obPulseUses','obClearedSectors','obAchievements','obDailyStreak','obDailyProgress','obDailyLastVisit','obTutorialSeen','obOwnedSkins','obShipSkin','obOwnedTrails','obTrailSkin','obOwnedReactors','obReactorSkin','obCollectionClaims','obSeasonClaims','obProtocol','obUnlocked'];
 function hydrateSavedProgress(){
 const savedProtocol=protocols.find(item=>item.id===localStorage.obProtocol);state.activeProtocol=savedProtocol&&savedProtocol.level<=pilotProgress().level?savedProtocol.id:'magnet';
 state.best=storedNumber('obBest');state.bossRushBest=storedNumber('obBossRushBest');state.runs=Math.floor(storedNumber('obRuns'));state.credits=Math.floor(storedNumber('obCredits'));state.pilotXP=storedNumber('obPilotXP');state.totalShards=Math.floor(storedNumber('obTotalShards'));state.bestCombo=Math.floor(storedNumber('obBestCombo'));state.pulseUses=Math.floor(storedNumber('obPulseUses'));state.dailyStreak=Math.floor(storedNumber('obDailyStreak'));
@@ -236,6 +329,8 @@ if(!state.ownedSkins.includes('cyan'))state.ownedSkins.unshift('cyan');
 state.shipSkin=skins.some(skin=>skin.id===localStorage.obShipSkin)&&state.ownedSkins.includes(localStorage.obShipSkin)?localStorage.obShipSkin:'cyan';
 try{const saved=JSON.parse(localStorage.obOwnedTrails||'[\"ion\"]');state.ownedTrails=Array.isArray(saved)?[...new Set(saved.filter(id=>trails.some(item=>item.id===id)))]:['ion']}catch{state.ownedTrails=['ion']}if(!state.ownedTrails.includes('ion'))state.ownedTrails.unshift('ion');state.trailSkin=trails.some(item=>item.id===localStorage.obTrailSkin)&&state.ownedTrails.includes(localStorage.obTrailSkin)?localStorage.obTrailSkin:'ion';
 try{const saved=JSON.parse(localStorage.obOwnedReactors||'[\"violet\"]');state.ownedReactors=Array.isArray(saved)?[...new Set(saved.filter(id=>reactors.some(item=>item.id===id)))]:['violet']}catch{state.ownedReactors=['violet']}if(!state.ownedReactors.includes('violet'))state.ownedReactors.unshift('violet');state.reactorSkin=reactors.some(item=>item.id===localStorage.obReactorSkin)&&state.ownedReactors.includes(localStorage.obReactorSkin)?localStorage.obReactorSkin:'violet';
+try{const claims=JSON.parse(localStorage.obCollectionClaims||'{}');state.collectionClaims=claims&&typeof claims==='object'&&!Array.isArray(claims)?claims:{}}catch{state.collectionClaims={}}
+try{const claims=JSON.parse(localStorage.obSeasonClaims||'{}');state.seasonClaims=claims&&typeof claims==='object'&&!Array.isArray(claims)?claims:{}}catch{state.seasonClaims={}}
 try{const saved=JSON.parse(localStorage.obClearedSectors||'[]');state.clearedSectors=Array.isArray(saved)?[...new Set(saved.filter(index=>Number.isInteger(index)&&index>=0&&index<challenges.length))]:[]}catch{state.clearedSectors=[]}
 try{const saved=JSON.parse(localStorage.obAchievements||'[]');state.earnedAchievements=Array.isArray(saved)?[...new Set(saved.filter(id=>achievementDefs.some(item=>item.id===id)))]:[]}catch{state.earnedAchievements=[]}
 state.dailyDate='';state.dailyProgress={shards:0,survival:0,score:0};state.dailyClaimed=[];
