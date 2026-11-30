@@ -9,6 +9,8 @@ Browser-first 2D physics arena fighter built with Canvas and vanilla JavaScript.
 - Hit-stop, impact particles, camera shake and readable attack arcs
 - Opponent styles: aggressor, trickster and tank, plus boss health scaling
 - Four arena themes with environmental zones
+- Breakable wooden crates and metal barrels that crack, shatter and create debris
+- Animated crusher hazard with an active impact phase; fighters can be knocked into arena hazards
 - Keyboard, touch and gamepad combat inputs
 - Existing career progression and CrazyGames SDK integration retained
 
