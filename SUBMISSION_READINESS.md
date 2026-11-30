@@ -10,6 +10,7 @@
 - Automated browser coverage includes start/restart, pause/resume, keyboard and pointer input, menus, hangar purchases, CrazyGames cloud-save migration and purchase persistence, boss-rush entry, mobile-sized viewports, small-screen menu visibility, landscape layout, resize during play, and HiDPI canvas limits.
 - The first-minute speed and obstacle cadence are covered by deterministic tests; all 12 sector simulations met the 75% scripted-clear threshold after the latest tuning.
 - Runtime tests cover obstacle collision windows, particle and entity bounds, storage validation, ship rendering, hidden-tab suspension, and SDK audio-mute precedence.
+- GitHub Actions packages a five-file CrazyGames ZIP after all browser tests pass, verifies the ZIP CRC and file allowlist, and uploads a checksum manifest with the artifact.
 - CrazyGames SDK v3 initialization is awaited before SDK calls.
 - Gameplay start/stop calls are wired to actual play, pause, resume, and run-end transitions.
 - The game reads the SDK `muteAudio` setting and listens for setting changes.
