@@ -19,6 +19,7 @@ Open `index.html` through a local HTTP server or host the repository with GitHub
 - Boss Rush endgame mode: three original boss-wave silhouettes, nine telegraphed strikes and nine safe-side reactor cores to collect in an 84-second gauntlet.
 - Earnable hangar cosmetics: twelve original ship signatures purchased with collected credits.
 - Five unlockable Rift Protocol modules (pilot levels 1–9) that change pickup reach, phase protection, pulse charging, combo windows and Ion Surge rewards.
+- Expanded cosmetic marketplace: 12 ships, 8 engine trails and 8 reactor cores, all earnable with in-game credits and saved across sessions.
 - Four distinct hazard types (blocks, mines, laser gates and patrol drones), collectible shards, particles, screen shake and reactor effects.
 - Shard-chain scoring with a visible multiplier up to x5.
 - Defensive pulse charged by four energy shards; absorbs one collision and then enters a short grace window.
