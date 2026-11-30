@@ -1,7 +1,7 @@
 # CrazyGames submission readiness audit
 
 **Audit date:** 2026-11-30  
-**Source snapshot:** `c82efd7`  
+**Source snapshot:** `0e4aced`  
 **Latest fully green browser run:** `1677685` (16/16 Chromium browser tests)
 
 ## Confirmed automatically
@@ -20,16 +20,16 @@
 
 The Git tree snapshot contains **22 tracked files totaling 242,873 bytes** (about 237 KiB), including source, tests, documentation, three cover masters and the cover exporter.
 
-The minimal runtime set referenced by the page totals **84,843 bytes** before compression:
-- `index.html`: 7,680 bytes
-- `styles.css`: 18,677 bytes
+The minimal runtime set referenced by the page totals **84,984 bytes** before compression:
+- `index.html`: 8,001 bytes
+- `styles.css`: 18,497 bytes
 - `game.js`: 57,635 bytes
 - `leaderboard-config.js`: 230 bytes
 - `assets/orbit-breaker-icon.svg`: 621 bytes
 
 The three SVG cover masters add another **26,199 bytes**, but are not referenced by the gameplay page. Tests, reports, documentation and the cover-export tool should be excluded from a production upload unless the portal workflow explicitly requires them.
 
-These are Git-tree source byte counts, **not** a measured ZIP, gzip/Brotli transfer, or a full network-transfer measurement. The page also loads the CrazyGames SDK and Google Fonts from their CDNs, so their transfer sizes and availability are not included.
+These are Git-tree source byte counts, **not** a measured ZIP, gzip/Brotli transfer, or a full network-transfer measurement. The page also loads the CrazyGames SDK and Google Fonts from their CDNs. Google Fonts now use document-head stylesheet links, `display=swap` and preconnect hints; CDN transfer sizes and availability remain outside the local byte count.
 
 The repository payload is therefore very small relative to CrazyGames' documented size ceilings, but the final ZIP structure and Developer Portal first-download measurement remain release gates.
 
