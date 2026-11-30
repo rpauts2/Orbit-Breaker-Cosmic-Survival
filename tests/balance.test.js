@@ -49,3 +49,23 @@ test('every sector objective is achievable within the pickup spawn budget', () =
       'sector ' + (index + 1) + ' asks for more shards than its nominal spawn budget');
   }
 });
+
+
+test('obstacle placement rejects a spawn when neither orbit has a conflict-free angle', () => {
+  const start = source.indexOf('function spawnObstacle(){');
+  const end = source.indexOf('\nfunction spawnPickup()', start);
+  assert.ok(start >= 0 && end > start, 'obstacle generator should be available for audit');
+  const generator = source.slice(start, end);
+  assert.match(generator, /for\(let attempt=0;attempt<12;attempt\+\+\)/, 'generator should search several candidate angles');
+  assert.match(generator, /for\(let lane=0;lane<2;lane\+\+\)/, 'both orbital lanes must be evaluated');
+  assert.match(generator, /if\(!selected\|\|bestConflicts>0\)return/, 'unsafe simultaneous-lane spawns must be skipped');
+  assert.match(generator, /obstacleHitAngle\(candidate\)/, 'placement must use runtime collision geometry');
+});
+
+test('release accessibility safeguards cover keyboard focus and reduced motion', () => {
+  const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'styles.css'), 'utf8');
+  assert.match(css, /:focus-visible/, 'keyboard users need a visible focus indicator');
+  assert.match(css, /prefers-reduced-motion:reduce/, 'reduced-motion preference must be respected');
+  assert.match(css, /100dvh/, 'mobile dynamic viewport height should be supported');
+  assert.match(css, /safe-area-inset-bottom/, 'mobile safe-area inset should be respected');
+});
