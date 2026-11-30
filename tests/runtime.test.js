@@ -248,7 +248,7 @@ test('hangar purchases deduct credits and persist ownership and selection', () =
   const runtime = createRuntime({ obCredits: '120' });
   runtime.elements.get('shopBtn').click();
   let grid = runtime.elements.get('shopGrid');
-  const phantomButton = grid.children[2].children[0].children[3];
+  const phantomButton = grid.children[2].children[1].children[3];
   assert.equal(phantomButton.disabled, false);
   phantomButton.click();
   assert.equal(Number(runtime.localStorage.obCredits), 60);
@@ -258,8 +258,8 @@ test('hangar purchases deduct credits and persist ownership and selection', () =
   const reloaded = createRuntime(runtime.localStorage);
   reloaded.elements.get('shopBtn').click();
   grid = reloaded.elements.get('shopGrid');
-  assert.equal(grid.children[2].children[0].children[3].textContent, 'EQUIPPED');
-  assert.equal(grid.children[2].children[0].children[3].disabled, true);
+  assert.equal(grid.children[2].children[1].children[3].textContent, 'EQUIPPED');
+  assert.equal(grid.children[2].children[1].children[3].disabled, true);
 });
 
 test('corrupt saved economy and unlock values fall back safely', () => {
