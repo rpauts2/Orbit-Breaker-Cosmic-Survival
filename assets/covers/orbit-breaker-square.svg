@@ -11,8 +11,8 @@
 </g>
 <g font-family="Arial,sans-serif" font-weight="900" text-anchor="middle" fill="#f3f7ff">
 <text x="400" y="144" font-size="92" letter-spacing="-5">ORBIT</text>
-<text x="400" y="216" font-size="92" letter-spacing="-5" fill="#5df5ee">BREAKER</text>
+<text x="400" y="242" font-size="92" letter-spacing="-5" fill="#5df5ee">BREAKER</text>
 </g>
-<text x="400" y="264" text-anchor="middle" font-family="Arial,sans-serif" font-size="21.6" letter-spacing="5" fill="#9eaccb">COSMIC SURVIVAL</text>
+<text x="400" y="306" text-anchor="middle" font-family="Arial,sans-serif" font-size="21.6" letter-spacing="5" fill="#9eaccb">COSMIC SURVIVAL</text>
 <path d="M56.00000000000001 512 H248" stroke="#5df5ee" stroke-width="3" opacity=".7"/>
 </svg>
