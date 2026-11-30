@@ -12,6 +12,7 @@ Browser-first 2D physics arena fighter built with Canvas and vanilla JavaScript.
 - Bosses, weapon variants and defensive upgrades retained
 - Articulated ragdoll physics with punches, kicks, blocks, grabs, throws and knockouts
 - Three arena variants: Spike Pit, Furnace Floor and Ice Bridge
+- Three boss archetypes on a repeating career ladder: Iron Maul (heavy), Quickfang (fast jumper), Warden (defensive)
 - Three standard opponent archetypes: Brawler, Guardian and Jumper
 - Iron Maul boss encounter after every third career win; increased health, mass and aggression
 - Three pickup weapon types: Club, Hammer and Spear, with different damage/reach profiles
