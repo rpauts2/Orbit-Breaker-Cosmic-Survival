@@ -18,8 +18,8 @@ test('sector progression increases duration, hazard pressure and speed gradually
 });
 
 test('obstacle pacing has a fair first-minute curve and a hard minimum interval', () => {
-  assert.match(source, /function obstacleSpawnInterval\\(elapsed,hazard=1,variation=1\\)/);
-  assert.match(source, /state.spawn=obstacleSpawnInterval\\(state.elapsed,state.challenge\\?\\.hazard\\|\\|1,rand\\(\\.9,1.12\\)\\)/);
+  assert.ok(source.includes('function obstacleSpawnInterval(elapsed,hazard=1,variation=1)'), 'spawn interval helper should exist');
+  assert.ok(source.includes('state.spawn=obstacleSpawnInterval(state.elapsed,state.challenge?.hazard||1,rand(.9,1.12))'), 'gameplay should use the tuned spawn interval');
   const delay = (elapsed, hazard, variation) => Math.max(.72, ((1.32 - elapsed * .0055) / Math.sqrt(hazard)) * variation);
   assert.ok(delay(0, 1, .9) > 1.18, 'opening Endless should begin with a readable hazard interval');
   assert.ok(delay(60, 1, .9) > .89, 'Endless should still average about one second per spawn at 60 seconds');
