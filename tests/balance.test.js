@@ -69,3 +69,21 @@ test('release accessibility safeguards cover keyboard focus and reduced motion',
   assert.match(css, /100dvh/, 'mobile dynamic viewport height should be supported');
   assert.match(css, /safe-area-inset-bottom/, 'mobile safe-area inset should be respected');
 });
+
+
+test('Rift Protocols are five distinct level-gated playstyles with a safe default', () => {
+  const match = source.match(/const protocols=(\[[\s\S]*?\]);/);
+  assert.ok(match, 'protocol progression should exist');
+  const protocols = Function('return ' + match[1])();
+  assert.equal(protocols.length, 5);
+  assert.deepEqual(protocols.map(item => item.level), [1,3,5,7,9]);
+  assert.equal(new Set(protocols.map(item => item.id)).size, 5);
+  for (const item of protocols) assert.ok(item.name && item.detail && item.effect);
+  assert.match(source, /function activeProtocol\(\)/);
+  assert.match(source, /localStorage\.obProtocol/);
+  assert.match(source, /'obProtocol'/, 'protocol selection must be included in cloud-save migration');
+});
+
+test('each Rift Protocol modifies a distinct gameplay system', () => {
+  for (const id of ['magnet','phase','capacitor','combo','ion']) assert.ok(source.includes("activeProtocol().id==="+JSON.stringify(id)), id+' should affect gameplay');
+});
