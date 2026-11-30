@@ -492,19 +492,45 @@ test('expanded marketplace offers three collectible cosmetic categories with equ
   grid.children[1].children[1].click();
   grid=runtime.elements.get('shopGrid');
   assert.equal(grid.children[3].children.length,8,'eight exhaust trails');
-  const plasma=grid.children[2].children[1].children[3];
+  const plasma=grid.children[3].children[1].children[5];
   assert.equal(plasma.textContent,'70 CREDITS');
   plasma.click();
   assert.equal(runtime.localStorage.obTrailSkin,'plasma');
   assert.ok(JSON.parse(runtime.localStorage.obOwnedTrails).includes('plasma'));
   grid.children[1].children[2].click();
   grid=runtime.elements.get('shopGrid');
-  assert.equal(grid.children[2].children.length,8,'eight reactor cores');
-  const azure=grid.children[2].children[1].children[3];
+  assert.equal(grid.children[3].children.length,8,'eight reactor cores');
+  const azure=grid.children[3].children[1].children[5];
   azure.click();
   assert.equal(runtime.localStorage.obReactorSkin,'cyan');
   assert.ok(JSON.parse(runtime.localStorage.obOwnedReactors).includes('cyan'));
   const reload=createRuntime(runtime.localStorage);reload.elements.get('shopBtn').click();
   assert.equal(reload.localStorage.obTrailSkin,'plasma');
   assert.equal(reload.localStorage.obReactorSkin,'cyan');
+});
+
+
+test('completed cosmetic sets grant one persistent reward exactly once', () => {
+  const runtime=createRuntime({
+    obCredits:'0',
+    obOwnedSkins:'["cyan","violet","amber","crimson"]',
+    obCollectionClaims:'{}'
+  });
+  runtime.elements.get('shopBtn').click();
+  assert.equal(runtime.game.state.credits,100);
+  assert.equal(JSON.parse(runtime.localStorage.obCollectionClaims)['nova-squadron'],true);
+  runtime.elements.get('shopBack').click();
+  runtime.elements.get('shopBtn').click();
+  assert.equal(runtime.game.state.credits,100,'reopening the market must not duplicate the reward');
+});
+
+test('seasonal market renders three featured cosmetics with a one-time completion reward', () => {
+  const runtime=createRuntime({obCredits:'500'});
+  runtime.elements.get('shopBtn').click();
+  const grid=runtime.elements.get('shopGrid');
+  const seasonal=grid.children[2];
+  assert.equal(seasonal.className,'seasonal-market');
+  assert.equal(seasonal.children[2].children.length,3,'one seasonal item per cosmetic category');
+  assert.match(seasonal.children[1].textContent,/COLLECTION 0\\/3/);
+  assert.ok(runtime.game.state.seasonClaims&&typeof runtime.game.state.seasonClaims==='object');
 });
