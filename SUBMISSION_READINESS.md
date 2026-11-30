@@ -1,13 +1,13 @@
 # CrazyGames submission readiness audit
 
 **Audit date:** 2026-11-30  
-**Source snapshot:** `6fe1bd4`  
-**Latest fully green browser run:** `6fe1bd4` (17/17 tests each in Chromium, Firefox and WebKit; 51 browser test executions total)
+**Source snapshot:** `94b7176`  
+**Latest fully green browser run:** `94b7176` (18/18 tests each in Chromium, Firefox and WebKit; 54 browser test executions total)
 
 ## Confirmed automatically
 
-- GitHub Actions completed successfully for the audited commit: JavaScript syntax check, Node test suite, and Playwright browser suites in Chromium, Firefox and WebKit.
-- Automated browser coverage includes start/restart, pause/resume, keyboard and pointer input, menus, hangar purchases, CrazyGames cloud-save migration and purchase persistence, boss-rush entry, mobile-sized viewports, small-screen menu visibility, landscape layout, resize during play, and HiDPI canvas limits.
+- GitHub Actions completed successfully for the audited commit: JavaScript syntax check, Node test suite, and 18-test Playwright browser suites in Chromium, Firefox and WebKit. The Chromium job also exported and validated the three final cover PNGs.
+- Automated browser coverage includes start/restart, pause/resume, keyboard and pointer input, menus, hangar purchases, CrazyGames cloud-save migration and purchase persistence, boss-rush entry, mobile-sized viewports, small-screen menu visibility, landscape layout, resize during play, HiDPI canvas limits, and cover artwork rendering/export.
 - The first-minute speed and obstacle cadence are covered by deterministic tests; all 12 sector simulations met the 75% scripted-clear threshold after the latest tuning.
 - Runtime tests cover obstacle collision windows, particle and entity bounds, storage validation, ship rendering, hidden-tab suspension, and SDK audio-mute precedence.
 - GitHub Actions packages a five-file CrazyGames ZIP after all browser tests pass, verifies the ZIP CRC and file allowlist, and uploads a checksum manifest with the artifact.
@@ -19,7 +19,7 @@
 
 ## Source footprint snapshot
 
-The Git tree snapshot contains **23 tracked files totaling 253,075 bytes** (about 247 KiB), including source, tests, documentation, three cover masters and the cover exporter.
+The Git tree snapshot contains **23 tracked files totaling 256,989 bytes** (about 251 KiB), including source, tests, documentation, three cover masters and the cover exporter.
 
 The minimal runtime set referenced by the page totals **84,986 bytes** before compression:
 - `index.html`: 8,001 bytes
@@ -36,18 +36,22 @@ The repository payload is therefore very small relative to CrazyGames' documente
 
 ## Release ZIP verification
 
-The latest packaging workflow completed successfully in GitHub Actions run [46371777320](https://github.com/rpauts2/Orbit-Breaker-Cosmic-Survival/actions/runs/46371777320) on commit `6fe1bd4`. All three browser jobs passed.
+The latest release workflow completed successfully in GitHub Actions run [46373451608](https://github.com/rpauts2/Orbit-Breaker-Cosmic-Survival/actions/runs/46373451608) on commit `94b7176`. All three browser jobs passed 18 tests each, then the dependent packaging job completed.
 
-- ZIP file: `orbit-breaker-crazygames.zip`
-- Compressed ZIP size: **24,739 bytes**
+- Gameplay ZIP: `orbit-breaker-crazygames.zip`
+- Compressed gameplay ZIP size: **24,739 bytes**
 - Uncompressed runtime files: **84,986 bytes**
-- GitHub Actions artifact payload: **25,379 bytes** (ZIP plus manifest)
-- GitHub Actions artifact ID: `15354039110` (expires **14 Dec 2026**)
-- GitHub artifact SHA-256: `e92021bb0e592092da670f613af365c76fa5baa928290148c240d0860efda351`
-- Included files: the five-file runtime allowlist above; no tests, documentation, cover masters or developer tools.
-- ZIP SHA-256: `3d423fb9299196d3fb19ca1c3423c7e29b1984e3339f937af91af50f86a932f6`
+- Gameplay ZIP SHA-256: `3d423fb9299196d3fb19ca1c3423c7e29b1984e3339f937af91af50f86a932f6`
+- Release bundle artifact ID: `15355028932` (expires **14 Dec 2026**)
+- Release bundle artifact size: **3,395,049 bytes**
+- GitHub artifact SHA-256: `29a4738352a9a90e75e18ea322a10c59961fa55b961e96f76f3ebeba9f5d831c`
+- Separate store artwork in the same release bundle:
+  - Landscape: **1920×1080**, 1,760,704 bytes
+  - Portrait: **800×1200**, 947,016 bytes
+  - Square: **800×800**, 671,639 bytes
+- The gameplay ZIP contains exactly the five-file runtime allowlist; the PNGs and manifest are separate bundle entries, not game runtime dependencies.
 
-The ZIP was opened again by the builder, its CRC was checked, and its archive entry list was compared against the exact allowlist. This verifies package structure and integrity, but not CrazyGames portal acceptance or first-download CDN measurements.
+The outer bundle and inner gameplay ZIP were both reopened and passed CRC checks. The three PNGs were inspected and their exact pixel dimensions verified. This verifies package structure and artwork export, but not CrazyGames portal acceptance or first-download CDN measurements.
 
 ## Manual release gates — still open
 
@@ -57,7 +61,7 @@ The ZIP was opened again by the builder, its CRC was checked, and its archive en
 - Test on physical iOS Safari and Android Chrome devices.
 - Test desktop Edge manually; Chromium, Firefox and WebKit are now covered by automated browser tests. WebKit automation does not replace physical iOS Safari testing.
 - Verify the final ZIP structure, root `index.html`, upload size, and first-download size.
-- Export final cover PNGs and capture real landscape and portrait gameplay videos from the tested build.
+- Capture real landscape and portrait gameplay videos from the tested build.
 
 ## External references
 
@@ -68,7 +72,7 @@ The ZIP was opened again by the builder, its CRC was checked, and its archive en
 
 ## Release status
 
-**Automated repository checks: passed on the recorded green commits.**  
-**Mobile viewport, zoom-accessibility and font-loading regressions: passed in Chromium, Firefox and WebKit.**  
+**Automated repository checks: passed on commit `94b7176` (54 browser test executions across three engines).**  
+**Mobile viewport, zoom-accessibility, font loading and cover export checks: passed in Chromium, Firefox and WebKit.**  
 **CrazyGames Preview and physical-device QA: not yet performed.**  
 Do not treat this repository as submitted or approved until the open manual release gates have been completed.
