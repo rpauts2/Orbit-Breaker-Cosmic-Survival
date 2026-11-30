@@ -98,7 +98,7 @@ test('CrazyGames cloud save restores cloud progress and migrates legacy local pr
     localStorage.setItem('obShipSkin', 'cyan');
     localStorage.setItem('cg:obCredits', '100');
   });
-  await page.route(/crazygames-sdk-v3\\.js/, route => route.fulfill({
+  await page.route(/crazygames-sdk-v3\.js/, route => route.fulfill({
     status: 200,
     contentType: 'application/javascript',
     body: `window.CrazyGames={SDK:{environment:"preview",init:async()=>{},game:{},data:{
