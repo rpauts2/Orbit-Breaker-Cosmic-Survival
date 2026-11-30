@@ -17,7 +17,7 @@ test('HTML ids are unique', () => {
 });
 
 test('career progression, boss ladder and rebuilt combat systems are present', () => {
-  for (const feature of ['career.bossWins', 'IRON MAUL', 'QUICKFANG', 'WARDEN', 'career.armor', "attack(player,'heavy')", 'function dodge(', 'function hit(']) {
+  for (const feature of ['career.bossWins', 'IRON MAUL', 'QUICKFANG', 'WARDEN', 'career.armor', "attack(player,'heavy')", 'function dodge(', 'function hit(', 'function activateRagdoll(', 'function stepRagdoll(', 'function drawRagdoll(', 'f.ragdoll=null']) {
     assert.ok(game.includes(feature), 'Missing feature marker: ' + feature);
   }
 });
