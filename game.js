@@ -197,7 +197,7 @@ return false;
 }
 function renderShop(){
 const grid=$('shopGrid');if(!grid)return;grid.innerHTML='';
-claimCollectionRewards();
+claimCollectionRewards();const season=seasonalRotation();claimSeasonalReward(season);
 const balance=document.createElement('div');balance.className='credits-balance';balance.textContent='AVAILABLE CREDITS: '+state.credits;grid.appendChild(balance);
 const tabs=document.createElement('div');tabs.className='shop-tabs';
 [['ships','STARSHIPS'],['trails','ENGINE TRAILS'],['reactors','REACTOR CORES']].forEach(([id,label])=>{const b=document.createElement('button');b.className='shop-tab'+((state.shopCategory||'ships')===id?' active':'');b.textContent=label;b.onclick=()=>{state.shopCategory=id;renderShop()};tabs.appendChild(b)});grid.appendChild(tabs);
@@ -206,7 +206,7 @@ const category=state.shopCategory||'ships',catalog=catalogFor(category);
 const owned=category==='trails'?state.ownedTrails:category==='reactors'?state.ownedReactors:state.ownedSkins;
 const equipped=category==='trails'?state.trailSkin:category==='reactors'?state.reactorSkin:state.shipSkin;
 const key=category==='trails'?'Trail':category==='reactors'?'Reactor':'Ship';
-const season=seasonalRotation(),seasonItem=category==='ships'?season.ship:category==='trails'?season.trail:season.reactor;
+const seasonItem=category==='ships'?season.ship:category==='trails'?season.trail:season.reactor;
 const seasonal=document.createElement('section');seasonal.className='seasonal-market';
 const seasonHeading=document.createElement('div');seasonHeading.className='seasonal-heading';
 const seasonTitle=document.createElement('b');seasonTitle.textContent='SEASONAL DROP · '+season.name;
