@@ -153,6 +153,11 @@ function driveRun(simulation, sectorIndex) {
 test('the first minute uses a gentler speed ramp and readable obstacle intervals', () => {
   const { game } = createSimulation(12011);
   const { runSpeedAt, obstacleSpawnInterval } = game;
+  game.start();
+  assert.equal(game.state.spawn, 1.05, 'the first hazard must not arrive before the opening grace window');
+  assert.equal(game.state.invuln, 1.5, 'the first run begins with a short collision grace period');
+  game.start(0);
+  assert.equal(game.state.speed, 1.35 + game.challenges[0].speed * .18, 'campaign sectors retain their authored starting speed');
   assert.equal(runSpeedAt(0, 1.55, false), 1.55);
   assert.equal(runSpeedAt(60, 1.55, false), 2.09);
   assert.equal(runSpeedAt(60, 1.5, true), 1.95);
