@@ -17,12 +17,14 @@ test('sector progression increases duration, hazard pressure and speed gradually
   }
 });
 
-test('late-sector obstacle interval has a hard floor after random variation', () => {
-  assert.ok(source.includes('state.spawn=Math.max(.56,((1.18-state.elapsed*.009)/Math.sqrt(state.challenge?.hazard||1))*rand(.78,1.18))'), 'spawn interval must be clamped after random variation');
-  const delay = (elapsed, hazard, variation) => Math.max(.56, ((1.18 - elapsed * .009) / Math.sqrt(hazard)) * variation);
-  assert.equal(delay(60, 1.62, .78), .56);
-  assert.ok(delay(60, 1.62, 1.18) > .56, 'random variation may lengthen, but never shorten, the minimum interval');
-  assert.ok(delay(0, .82, .78) > .56, 'opening sector should retain breathing room');
+test('obstacle pacing has a fair first-minute curve and a hard minimum interval', () => {
+  assert.match(source, /function obstacleSpawnInterval\\(elapsed,hazard=1,variation=1\\)/);
+  assert.match(source, /state.spawn=obstacleSpawnInterval\\(state.elapsed,state.challenge\\?\\.hazard\\|\\|1,rand\\(\\.9,1.12\\)\\)/);
+  const delay = (elapsed, hazard, variation) => Math.max(.72, ((1.32 - elapsed * .0055) / Math.sqrt(hazard)) * variation);
+  assert.ok(delay(0, 1, .9) > 1.18, 'opening Endless should begin with a readable hazard interval');
+  assert.ok(delay(60, 1, .9) > .89, 'Endless should still average about one second per spawn at 60 seconds');
+  assert.equal(delay(60, 1.62, .9), .72);
+  assert.equal(delay(240, 1, .9), .72, 'the long-run interval should never fall below the fairness floor');
 });
 
 test('all cosmetic ships remain earnable with the existing credit economy', () => {
