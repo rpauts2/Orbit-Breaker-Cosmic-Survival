@@ -47,8 +47,9 @@ Do not include the `tests/`, `tools/`, documentation files, or `assets/covers/` 
 - [ ] Verify first download is below 50 MB.
 - [ ] Verify total upload is below 250 MB.
 - [ ] Confirm the ZIP contains one root `index.html` and all referenced files.
-- [ ] Test desktop Chrome, Firefox and Edge.
-- [ ] Test mobile Safari and Chrome, portrait and landscape.
+- [x] Automated desktop browser suite: Chromium, Firefox and WebKit (17 tests per engine).
+- [ ] Additional manual desktop Edge check and CrazyGames Preview check.
+- [ ] Test physical mobile Safari and Chrome, portrait and landscape (desktop WebKit automation is not a substitute for iOS device QA).
 - [ ] Test mouse, touch, Space, Arrow Up, Escape and P.
 - [ ] Verify pause/resume and tab-switch pause.
 - [ ] Verify best score, credits, ship ownership, pilot XP, achievements and daily progress persist after reload and across a second device/account session.

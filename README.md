@@ -53,7 +53,7 @@ npm test
 npm run build:release
 ```
 
-The release builder requires Python 3 and writes `dist/orbit-breaker-crazygames.zip` plus `dist/release-manifest.json`. GitHub Actions runs the same builder after Chromium browser tests pass and stores both files as a downloadable 14-day Actions artifact. The archive contains only the five referenced runtime files; it excludes tests, documentation, cover masters and developer tools.
+The release builder requires Python 3 and writes `dist/orbit-breaker-crazygames.zip` plus `dist/release-manifest.json`. GitHub Actions runs the same builder after Chromium, Firefox and WebKit browser tests pass and stores both files as a downloadable 14-day Actions artifact. The archive contains only the five referenced runtime files; it excludes tests, documentation, cover masters and developer tools.
 
 To export store covers, open `tools/export-covers.html` from the downloaded project in a browser and download the three PNG files. The exporter rasterizes the original SVG artwork at the exact required dimensions.
 
