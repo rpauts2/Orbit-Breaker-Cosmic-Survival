@@ -34,6 +34,20 @@ These are Git-tree source byte counts, **not** a measured ZIP, gzip/Brotli trans
 
 The repository payload is therefore very small relative to CrazyGames' documented size ceilings, but the final ZIP structure and Developer Portal first-download measurement remain release gates.
 
+## Release ZIP verification
+
+The packaging workflow completed successfully in GitHub Actions run [46370408226](https://github.com/rpauts2/Orbit-Breaker-Cosmic-Survival/actions/runs/46370408226) on commit `b1340ce`.
+
+- ZIP file: `orbit-breaker-crazygames.zip`
+- Compressed ZIP size: **24,738 bytes**
+- Uncompressed runtime files: **84,984 bytes**
+- GitHub Actions artifact payload: **25,378 bytes** (ZIP plus manifest)
+- Included files: the five-file runtime allowlist above; no tests, documentation, cover masters or developer tools.
+- ZIP SHA-256: `53a64598b937bfb214597c5d02ee076c0930607112330055f26b86e517af9b35`
+- Actions artifact expires **14 Dec 2026**.
+
+The ZIP was opened again by the builder, its CRC was checked, and its archive entry list was compared against the exact allowlist. This verifies package structure and integrity, but not CrazyGames portal acceptance or first-download CDN measurements.
+
 ## Manual release gates — still open
 
 - Upload a candidate build to the CrazyGames Developer Portal and verify it in the actual Preview environment.
