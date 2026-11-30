@@ -165,51 +165,6 @@ card.append(preview,title,desc,button);list.appendChild(card)});
 grid.appendChild(list);
 }
 
-const trails=[
-{id:'ion',name:'ION STREAM',color:'#5df5ee',cost:0,desc:'Clean cyan exhaust trail'},
-{id:'plasma',name:'PLASMA WAKE',color:'#a68aff',cost:70,desc:'Violet plasma flame'},
-{id:'solar',name:'SOLAR FLARE',color:'#ffbd69',cost:100,desc:'Golden solar sparks'},
-{id:'blood',name:'CRIMSON WAKE',color:'#ff647f',cost:130,desc:'Redline engine plume'},
-{id:'glacier',name:'GLACIER DUST',color:'#9bdcff',cost:160,desc:'Cold blue particle wake'},
-{id:'toxic',name:'VOID SPORES',color:'#9bf27c',cost:190,desc:'Radioactive green exhaust'},
-{id:'prism',name:'PRISMATIC',color:'#ed9cff',cost:230,desc:'Shifting spectral trail'},
-{id:'nova',name:'NOVA BURST',color:'#fff0a8',cost:280,desc:'Bright starfire exhaust'}
-];
-const reactors=[
-{id:'violet',name:'DUSK CORE',color:'#a68aff',cost:0,desc:'Original reactor signature'},
-{id:'cyan',name:'AZURE CORE',color:'#5df5ee',cost:90,desc:'Cold high-energy reactor'},
-{id:'ember',name:'EMBER CORE',color:'#ff946b',cost:120,desc:'Molten orange reactor'},
-{id:'rose',name:'ROSE CORE',color:'#ff6f9c',cost:150,desc:'Crimson-pink reactor'},
-{id:'verdant',name:'VERDANT CORE',color:'#9bf27c',cost:180,desc:'Living green reactor'},
-{id:'glacier',name:'GLACIER CORE',color:'#9bdcff',cost:210,desc:'Frozen blue reactor'},
-{id:'gold',name:'SOLAR CORE',color:'#ffe07d',cost:250,desc:'Radiant gold reactor'},
-{id:'prism',name:'PRISM CORE',color:'#ed9cff',cost:320,desc:'Rare spectrum reactor'}
-];
-function activeTrail(){return trails.find(item=>item.id===state.trailSkin)||trails[0]}
-function activeReactor(){return reactors.find(item=>item.id===state.reactorSkin)||reactors[0]}
-function renderShop(){
-const grid=$('shopGrid');if(!grid)return;grid.innerHTML='';
-const balance=document.createElement('div');balance.className='credits-balance';balance.textContent='AVAILABLE CREDITS: '+state.credits;grid.appendChild(balance);
-const tabs=document.createElement('div');tabs.className='shop-tabs';
-[['ships','STARSHIPS'],['trails','ENGINE TRAILS'],['reactors','REACTOR CORES']].forEach(([id,label])=>{const b=document.createElement('button');b.className='shop-tab'+((state.shopCategory||'ships')===id?' active':'');b.textContent=label;b.onclick=()=>{state.shopCategory=id;renderShop()};tabs.appendChild(b)});grid.appendChild(tabs);
-const list=document.createElement('div');list.className='shop-items';
-const catalog=state.shopCategory==='trails'?trails:state.shopCategory==='reactors'?reactors:skins;
-const owned=state.shopCategory==='trails'?state.ownedTrails:state.shopCategory==='reactors'?state.ownedReactors:state.ownedSkins;
-const equipped=state.shopCategory==='trails'?state.trailSkin:state.shopCategory==='reactors'?state.reactorSkin:state.shipSkin;
-const key=state.shopCategory==='trails'?'Trail':state.shopCategory==='reactors'?'Reactor':'Ship';
-catalog.forEach(item=>{
-const isOwned=owned.includes(item.id),selected=equipped===item.id,card=document.createElement('article');card.className='shop-card';
-const preview=document.createElement('div');preview.className='shop-preview';preview.style.setProperty('--item-color',item.color);
-if(state.shopCategory==='ships')preview.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="'+item.wing+'"/><path d="'+item.body+'"/><path d="M32 14 36 31 32 38 28 31Z" style="fill:#eaffff;stroke:none"/></svg>';
-else if(state.shopCategory==='trails')preview.innerHTML='<svg viewBox="0 0 120 64" aria-hidden="true"><path d="M12 32 C34 5 54 59 82 32 S105 16 112 32" fill="none" stroke="var(--item-color)" stroke-width="5" stroke-linecap="round"/><circle cx="18" cy="32" r="4" fill="#fff"/><circle cx="61" cy="30" r="3" fill="var(--item-color)"/></svg>';
-else preview.innerHTML='<svg viewBox="0 0 100 70" aria-hidden="true"><circle cx="50" cy="35" r="20" fill="var(--item-color)" opacity=".2"/><circle cx="50" cy="35" r="14" fill="none" stroke="var(--item-color)" stroke-width="4"/><circle cx="50" cy="35" r="6" fill="var(--item-color)"/><path d="M50 4V17M50 53V66M19 35H6M81 35H94" stroke="var(--item-color)" stroke-width="2"/></svg>';
-const title=document.createElement('h3');title.textContent=item.name;const desc=document.createElement('p');desc.textContent=item.desc;
-const button=document.createElement('button');button.textContent=selected?'EQUIPPED':isOwned?'EQUIP':item.cost+' CREDITS';button.className=selected?'selected':'';button.disabled=selected||(!isOwned&&state.credits<item.cost);
-button.onclick=()=>{if(!isOwned){state.credits-=item.cost;owned.push(item.id)}if(key==='Ship')state.shipSkin=item.id;else if(key==='Trail')state.trailSkin=item.id;else state.reactorSkin=item.id;
-localStorage.obCredits=state.credits;localStorage['obOwned'+key+'s']=JSON.stringify(owned);localStorage['ob'+key+'Skin']=item.id;updateStats()};
-card.append(preview,title,desc,button);list.appendChild(card)});
-grid.appendChild(list);
-}
 function renderPilot(){
 const profile=pilotProgress();renderProtocols();const homeFill=$('pilotProgressHome'),detailFill=$('pilotProgress');
 $('pilotLevelHome').textContent=profile.level;$('pilotXPHome').textContent=profile.current+' / '+profile.next+' XP';homeFill.style.width=(profile.current/profile.next*100)+'%';
