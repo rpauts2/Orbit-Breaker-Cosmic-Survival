@@ -3,7 +3,8 @@
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
 const ui={overlay:$('overlay'),result:$('result'),resultTitle:$('result-title'),resultCopy:$('result-copy'),start:$('start'),rematch:$('rematch'),player:$('player-health'),enemy:$('enemy-health'),status:$('status')};
 const keys=new Set();let W=960,H=600,last=0,raf=0,active=false,player,enemy,particles=[],shake=0,weapon=null,grabbed=null,grabbedOffsets=null;
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rand=(a,b)=>a+Math.random()*(b-a);\nconst hazard={x:0,w:0,damage:0};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rand=(a,b)=>a+Math.random()*(b-a);
+const hazard={x:0,w:0,damage:0};
 function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0)}
 window.addEventListener('resize',resize);resize();
 function node(x,y,m=1){return{x,y,ox:x,oy:y,fx:0,fy:0,m}}
