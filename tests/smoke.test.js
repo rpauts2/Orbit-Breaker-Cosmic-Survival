@@ -103,6 +103,15 @@ test('CrazyGames leaderboard is invitation-gated and uses SDK v3 encrypted score
   assert.match(js, /state\.challengeIndex===null&&!state\.bossRushMode\)void submitPlatformScore\(state\.score\)/);
 });
 
+test('first-flight onboarding is optional, non-blocking and saved through the platform adapter', () => {
+  const html = read('index.html');
+  const js = read('game.js');
+  assert.match(html, /id="tutorialHint"[^>]+role="status"/);
+  assert.match(js, /function completeTutorial\(\)/);
+  assert.match(js, /localStorage\.obTutorialSeen='1'/);
+  assert.match(js, /'obTutorialSeen'/);
+});
+
 test('CrazyGames cloud save migration and local fallback are wired', () => {
   const js = read('game.js');
   const readme = read('README.md');
