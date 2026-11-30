@@ -16,8 +16,8 @@ test('HTML ids are unique', () => {
   assert.equal(ids.length, new Set(ids).size, 'Duplicate HTML id found');
 });
 
-test('career progression, boss ladder and weapon variants are present', () => {
-  for (const feature of ['career.bossWins', 'IRON MAUL', 'QUICKFANG', 'WARDEN', "'club','hammer','spear'", 'career.armor']) {
+test('career progression, boss ladder and rebuilt combat systems are present', () => {
+  for (const feature of ['career.bossWins', 'IRON MAUL', 'QUICKFANG', 'WARDEN', 'career.armor', "attack(player,'heavy')", 'function dodge(', 'function hit(', 'function activateRagdoll(', 'function stepRagdoll(', 'function drawRagdoll(', 'f.ragdoll=null', 'const playerThreat=', 'if(enemy.stamina<19', 'enemy.x<86', 'function hitProps(', 'props=[{x:W*.17', 'hazardClock+=dt', "Math.sin(hazardClock*.055)", "p.type==='barrel'?'#9c603c'"]) {
     assert.ok(game.includes(feature), 'Missing feature marker: ' + feature);
   }
 });

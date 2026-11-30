@@ -2,7 +2,20 @@
 
 Browser-first 2D physics arena fighter built with Canvas and vanilla JavaScript.
 
-## Prototype 0.8 — CrazyGames integration and game feel
+## Rework 2.0 — rebuilt combat prototype
+- Replaced unstable point-skeleton locomotion with a responsive hybrid fighter controller
+- Distinct light punch, kick and heavy attack timings, stamina costs and recovery windows
+- Directional block, dodge, jump, hit-stun, knockdown and timed recovery
+- Hit-stop, impact particles, camera shake and readable attack arcs
+- Opponent styles: aggressor, trickster and tank, plus boss health scaling
+- Four arena themes with environmental zones
+- Breakable wooden crates and metal barrels that crack, shatter and create debris
+- Animated crusher hazard with an active impact phase; fighters can be knocked into arena hazards
+- Keyboard, touch and gamepad combat inputs
+- Existing career progression and CrazyGames SDK integration retained
+
+## Legacy prototype systems
+
 - CrazyGames SDK v3 initialization with graceful fallback outside CrazyGames
 - Gameplay start/stop lifecycle events and boss victory celebration hook
 - CrazyGames Data Module cloud/guest save with local browser fallback and v0.6 save migration
@@ -10,7 +23,7 @@ Browser-first 2D physics arena fighter built with Canvas and vanilla JavaScript.
 - In-game sound toggle; CrazyGames muteAudio setting takes priority
 - Keyboard, touch and gamepad controls
 - Bosses, weapon variants and defensive upgrades retained
-- Articulated ragdoll physics with punches, kicks, blocks, grabs, throws and knockouts
+- Articulated ragdoll physics is now used for knockdowns; active movement remains controller-driven
 - Three arena variants: Spike Pit, Furnace Floor and Ice Bridge
 - Three boss archetypes on a repeating career ladder: Iron Maul (heavy), Quickfang (fast jumper), Warden (defensive)
 - Three standard opponent archetypes: Brawler, Guardian and Jumper

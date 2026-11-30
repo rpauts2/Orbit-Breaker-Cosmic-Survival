@@ -125,3 +125,23 @@ test('CrazyGames cloud save and gameplay lifecycle are called when SDK is availa
   assert.equal(starts, 1);
   assert.equal(JSON.parse(cloud.get('ragdoll-rumble-career-v2')).coins, 490);
 });
+
+
+test('combat inputs advance through movement, attacks, block and dodge without runtime errors', async () => {
+  const game = createGame({ career: { coins: 300 } });
+  await game.start();
+  const press = key => game.windowEvents.keydown({ key, preventDefault() {} });
+  const release = key => game.windowEvents.keyup({ key });
+  press('d');
+  press('j');
+  game.tick(24);
+  release('j');
+  press('l');
+  press('g');
+  game.tick(24);
+  release('g');
+  press('Shift');
+  game.tick(24);
+  release('Shift');
+  assert.ok(game.frames.length > 0, 'Combat loop should keep scheduling frames');
+});
