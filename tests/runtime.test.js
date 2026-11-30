@@ -531,6 +531,6 @@ test('seasonal market renders three featured cosmetics with a one-time completio
   const seasonal=grid.children[2];
   assert.equal(seasonal.className,'seasonal-market');
   assert.equal(seasonal.children[2].children.length,3,'one seasonal item per cosmetic category');
-  assert.match(seasonal.children[1].textContent,/COLLECTION 0\\/3/);
+  assert.match(seasonal.children[1].textContent,/COLLECTION 0.3/);
   assert.ok(runtime.game.state.seasonClaims&&typeof runtime.game.state.seasonClaims==='object');
 });
