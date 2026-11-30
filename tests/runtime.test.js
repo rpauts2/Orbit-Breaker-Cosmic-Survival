@@ -384,7 +384,7 @@ test('shard chain feedback is wired into the HUD and uses a capped multiplier', 
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.match(html, /id="comboStatus"/);
   assert.match(source, /state\.combo=state\.comboTimer>0\?Math\.min\(5,state\.combo\+1\):1/);
-  assert.match(source, /state\.comboBonus\+=35\*\(state\.combo-1\)/);
+  assert.match(source, /state\.comboBonus\+=\(activeProtocol\(\)\.id==='combo'\?45:35\)\*\(state\.combo-1\)/);
   const css = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8');
   assert.match(css, /\.combo-status\.active/);
 });
@@ -395,7 +395,7 @@ test('defensive pulse is exposed as a touch button and keyboard action', () => {
   assert.match(html, /id="pulseBtn"/);
   assert.match(source, /e\.code==='KeyE'.*activatePulse\(\)/);
   assert.match(source, /\$\('pulseBtn'\)\.onclick=activatePulse/);
-  assert.match(source, /state\.pulseCharge=Math\.min\(100,state\.pulseCharge\+25\)/);
+  assert.match(source, /state\.pulseCharge=Math\.min\(100,state\.pulseCharge\+\(activeProtocol\(\)\.id==='capacitor'\?34:25\)\)/);
 });
 
 
