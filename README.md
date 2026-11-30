@@ -21,7 +21,7 @@ Browser-first 2D physics arena fighter built with Canvas and vanilla JavaScript.
 - In-game sound toggle; CrazyGames muteAudio setting takes priority
 - Keyboard, touch and gamepad controls
 - Bosses, weapon variants and defensive upgrades retained
-- Articulated ragdoll physics with punches, kicks, blocks, grabs, throws and knockouts
+- Articulated ragdoll physics is now used for knockdowns; active movement remains controller-driven
 - Three arena variants: Spike Pit, Furnace Floor and Ice Bridge
 - Three boss archetypes on a repeating career ladder: Iron Maul (heavy), Quickfang (fast jumper), Warden (defensive)
 - Three standard opponent archetypes: Brawler, Guardian and Jumper
