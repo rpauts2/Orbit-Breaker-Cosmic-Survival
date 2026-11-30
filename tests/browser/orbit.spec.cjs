@@ -35,19 +35,29 @@ test('original cover exporter renders and exports correctly sized artwork', asyn
   await expect(buttons).toHaveCount(3);
   const outputDir = path.join(process.cwd(), 'dist', 'covers');
   await fs.mkdir(outputDir, { recursive: true });
+  await page.evaluate(() => {
+    const originalClick = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () {
+      if (this.download) window.__orbitCoverDownload = { name: this.download, url: this.href };
+      return originalClick.call(this);
+    };
+  });
   for (let i = 0; i < expected.length; i++) {
-    const [download] = await Promise.all([
-      page.waitForEvent('download'),
-      buttons.nth(i).click()
-    ]);
+    await page.evaluate(() => { window.__orbitCoverDownload = null; });
+    await buttons.nth(i).click();
+    await page.waitForFunction(() => !!window.__orbitCoverDownload?.url);
+    const result = await page.evaluate(async () => {
+      const response = await fetch(window.__orbitCoverDownload.url);
+      const bytes = await response.arrayBuffer();
+      return { name: window.__orbitCoverDownload.name, bytes: Array.from(new Uint8Array(bytes)) };
+    });
     const spec = expected[i];
-    expect(download.suggestedFilename()).toBe(spec.name);
-    const filePath = await download.path();
-    const png = await fs.readFile(filePath);
+    expect(result.name).toBe(spec.name);
+    const png = Buffer.from(result.bytes);
     expect(png.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))).toBe(true);
     expect(png.readUInt32BE(16)).toBe(spec.width);
     expect(png.readUInt32BE(20)).toBe(spec.height);
-    await download.saveAs(path.join(outputDir, spec.name));
+    await fs.writeFile(path.join(outputDir, spec.name), png);
   }
 });
 
