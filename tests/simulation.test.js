@@ -482,10 +482,11 @@ test('daily contracts rotate, accumulate across runs and pay each reward once', 
   const simulation = createSimulation(992);
   const { game, localStorage } = simulation;
   delete localStorage.obDailyLastVisit; delete localStorage.obDailyProgress; game.state.dailyDate=''; game.state.dailyStreak=0;
-  const tasks = game.activeDailyTasks(new Date(2026, 10, 29, 12));
+  const today = new Date();
+  const tasks = game.activeDailyTasks(today);
   assert.equal(tasks.length, 3);
   assert.equal(new Set(tasks.map(task => task.id)).size, 3);
-  game.recordDailyVisit(new Date(2026, 10, 29, 12));
+  game.recordDailyVisit(today);
   const progress = game.state.dailyProgress;
   progress.shards = tasks.find(task => task.id === 'shards').goal - 2;
   progress.survival = tasks.find(task => task.id === 'survival').goal - 10;
