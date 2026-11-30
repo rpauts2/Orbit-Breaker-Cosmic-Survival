@@ -1,4 +1,6 @@
 const { test, expect } = require('@playwright/test');
+const fs = require('node:fs/promises');
+const path = require('node:path');
 
 async function openGame(page) {
   await page.route('**/crazygames-sdk-v3.js', route => route.fulfill({
@@ -9,6 +11,33 @@ async function openGame(page) {
   await page.goto('/');
   await expect(page.locator('#homeScreen')).toHaveClass(/active/);
 }
+
+test('original cover exporter downloads correctly sized PNG artwork', async ({ page, browserName }) => {
+  await page.goto('/tools/export-covers.html');
+  const buttons = page.getByRole('button', { name: 'DOWNLOAD PNG' });
+  await expect(buttons).toHaveCount(3);
+  const expected = [
+    { name: 'orbit-breaker-landscape.png', width: 1920, height: 1080 },
+    { name: 'orbit-breaker-portrait.png', width: 800, height: 1200 },
+    { name: 'orbit-breaker-square.png', width: 800, height: 800 }
+  ];
+  const outputDir = path.join(process.cwd(), 'dist', 'covers');
+  if (browserName === 'chromium') await fs.mkdir(outputDir, { recursive: true });
+  for (let i = 0; i < expected.length; i++) {
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      buttons.nth(i).click()
+    ]);
+    const spec = expected[i];
+    expect(download.suggestedFilename()).toBe(spec.name);
+    const filePath = await download.path();
+    const png = await fs.readFile(filePath);
+    expect(png.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))).toBe(true);
+    expect(png.readUInt32BE(16)).toBe(spec.width);
+    expect(png.readUInt32BE(20)).toBe(spec.height);
+    if (browserName === 'chromium') await download.saveAs(path.join(outputDir, spec.name));
+  }
+});
 
 test('font requests use early preconnects and a display-swap stylesheet', async ({ page }) => {
   await openGame(page);

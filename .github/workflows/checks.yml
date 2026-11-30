@@ -50,5 +50,6 @@ jobs:
           path: |
             dist/orbit-breaker-crazygames.zip
             dist/release-manifest.json
+            dist/covers/*.png
           if-no-files-found: error
           retention-days: 14
