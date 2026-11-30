@@ -11,6 +11,10 @@
 - **Tools used:** ChatGPT, GitHub, original Canvas-generated visuals and vector artwork, CrazyGames HTML5 SDK v3.
 - **External services:** CrazyGames SDK only. No external login, multiplayer, third-party advertising or IAP.
 
+## First-run onboarding
+- [x] Non-blocking contextual hints teach the two-orbit control and core collection objective during the first run.
+- [x] Hints auto-dismiss and persist their completion through the save system.
+
 ## Progress save / cloud save integration status
 - [x] CrazyGames SDK v3 Data Module (`getItem` / `setItem`) integrated after SDK initialization.
 - [x] Existing browser saves migrate key-by-key only when the corresponding cloud key is empty; cloud values are never overwritten by legacy local values.
