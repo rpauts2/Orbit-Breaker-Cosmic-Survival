@@ -138,3 +138,12 @@ test('market item rarity is displayed as a cosmetic-only classification', () => 
   for(const rarity of ['COMMON','UNCOMMON','RARE','EPIC','LEGENDARY']) assert.ok(source.includes("'"+rarity+"'"));
   assert.match(source,/item-rarity/);
 });
+
+
+test('home collection summary references all three cosmetic catalogs and all seven sets', () => {
+  assert.match(source,/function renderCollectionHome\(\)/);
+  assert.match(source,/skins\.length\+trails\.length\+reactors\.length/);
+  assert.match(source,/collections\.filter\(set=>collectionOwned\(set\)===set\.items\.length\)/);
+  assert.match(source,/collectionHomeBtn/);
+  assert.match(source,/SETS COMPLETE/);
+});
