@@ -14,7 +14,7 @@
 ## Progress save / cloud save integration status
 - [x] CrazyGames SDK v3 Data Module (`getItem` / `setItem`) integrated after SDK initialization.
 - [x] Existing browser saves migrate key-by-key only when the corresponding cloud key is empty; cloud values are never overwritten by legacy local values.
-- [x] Local browser storage remains the fallback when the SDK or Data Module is unavailable.
+- [x] Local browser storage remains the fallback when the SDK is unavailable or the Data Module fails before activation; once cloud mode is active, the Data Module is the sole save source.
 - [ ] In the submission flow, enable the Progress Save toggle and select the CrazyGames SDK Data Module.
 - [ ] Verify save, reload, guest-to-account transfer and cross-device restore in CrazyGames Preview / QA Tool.
 
