@@ -2,7 +2,14 @@
 
 Browser-first 2D physics arena fighter built with Canvas and vanilla JavaScript.
 
-## Prototype 0.7 — Bosses, weapons and defensive builds
+## Prototype 0.8 — CrazyGames integration and game feel
+- CrazyGames SDK v3 initialization with graceful fallback outside CrazyGames
+- Gameplay start/stop lifecycle events and boss victory celebration hook
+- CrazyGames Data Module cloud/guest save with local browser fallback and v0.6 save migration
+- Synthesized impact, punch, kick, jump, purchase, win and knockout sounds
+- In-game sound toggle; CrazyGames muteAudio setting takes priority
+- Keyboard, touch and gamepad controls
+- Bosses, weapon variants and defensive upgrades retained
 - Articulated ragdoll physics with punches, kicks, blocks, grabs, throws and knockouts
 - Three arena variants: Spike Pit, Furnace Floor and Ice Bridge
 - Three standard opponent archetypes: Brawler, Guardian and Jumper
@@ -13,7 +20,7 @@ Browser-first 2D physics arena fighter built with Canvas and vanilla JavaScript.
 - Four permanent upgrades: Heavy Hitter, Iron Body, Spring Legs and Reinforced Armor
 - Reinforced Armor reduces incoming damage; upgrades change actual combat stats
 - Legacy v0.6 career saves are migrated on load
-- Keyboard and touch controls, including mobile block
+- Keyboard, touch and gamepad controls, including mobile block
 - Responsive upgrade shop and localStorage save
 
 ## Controls
@@ -22,6 +29,8 @@ Browser-first 2D physics arena fighter built with Canvas and vanilla JavaScript.
 - J: punch; K: kick
 - Hold G: block
 - E: grab / throw / pick up a weapon
+- Gamepad: left stick move, A jump, X punch, Y kick, B grab, LB/RB block
+- SOUND ON/OFF: toggle game effects
 
 ## Run locally
 Open `index.html` in a modern browser, or run `python -m http.server 8000` and visit http://localhost:8000.
@@ -29,8 +38,8 @@ Open `index.html` in a modern browser, or run `python -m http.server 8000` and v
 ## Current limitations / release gates
 - Custom Verlet-style physics are an approximation and require hands-on browser/device tuning
 - No online multiplayer or network matchmaking
-- No audio mix, settings menu, gamepad mapping or cloud save yet
-- Weapon pickup is a single arena pickup per match; no inventory/loadout selection yet
-- CrazyGames SDK integration, ad/save hooks, privacy checks and portal QA are not yet integrated
+- Sound effects are synthesized; no recorded music or advanced volume mixer yet
+- Weapon pickup is a single random arena pickup per match; no inventory/loadout selection yet
+- SDK lifecycle and Data Module are integrated; portal upload, progress-save setting, ad policy review, privacy checks and CrazyGames QA are still release gates
 - Mobile touch layout and performance need testing on actual devices
 - Not yet submitted to CrazyGames
