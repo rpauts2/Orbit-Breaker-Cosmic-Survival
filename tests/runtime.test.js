@@ -231,9 +231,10 @@ test('pause, resume and return-to-menu transitions execute cleanly', () => {
   assert.equal(runtime.elements.get('homeScreen').classList.contains('active'), true);
 });
 
-test('switching orbits does not grant repeatable collision invulnerability', () => {
-  assert.doesNotMatch(source, /state\.invuln\s*=\s*Math\.max\(state\.invuln\s*,\s*\.12\)/);
-  assert.match(source, /state\.invuln=1\.5/);
+test('only the unlocked Phase Coil grants a short cooldown-gated switch phase', () => {
+  assert.match(source, /activeProtocol\(\)\.id==='phase'&&state\.phaseCooldown<=0/);
+  assert.match(source, /state\.invuln=Math\.max\(state\.invuln,\.12\);state\.phaseCooldown=1\.5/);
+  assert.match(source, /state\.invuln=activeProtocol\(\)\.id==='phase'\?2\.2:1\.5/);
 });
 
 test('hazard collision width follows the visible obstacle type and size', () => {
