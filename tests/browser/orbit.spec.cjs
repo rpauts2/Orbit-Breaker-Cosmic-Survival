@@ -164,6 +164,26 @@ for (const viewport of [
 }
 
 
+test('small phone hangar keeps every navigation action fully visible', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await openGame(page);
+  const buttons = page.locator('#homeScreen .hero-actions button');
+  await expect(buttons).toHaveCount(6);
+  const measurements = await buttons.evaluateAll(items => items.map(button => {
+    const rect = button.getBoundingClientRect();
+    return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, width: rect.width, height: rect.height };
+  }));
+  for (const [index, rect] of measurements.entries()) {
+    expect(rect.top, 'button ' + index + ' should not be clipped above the viewport').toBeGreaterThanOrEqual(0);
+    expect(rect.bottom, 'button ' + index + ' should remain above the footer area').toBeLessThan(526);
+    expect(rect.left).toBeGreaterThanOrEqual(0);
+    expect(rect.right).toBeLessThanOrEqual(320);
+    expect(rect.width).toBeGreaterThan(0);
+    expect(rect.height).toBeGreaterThanOrEqual(38);
+  }
+  expect(measurements[0].width).toBeGreaterThan(measurements[1].width * 1.8);
+});
+
 test('resizing during gameplay rebuilds the cached background without runtime errors', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
