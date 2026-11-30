@@ -118,6 +118,6 @@ A premium-feeling, readable orbital arcade game: one-button movement, two orbit 
 ## CrazyGames cloud save package (30 Nov 2026)
 - Integrated the official CrazyGames SDK v3 Data Module for persistent player progression and cross-device synchronization for authenticated players; guests use the platform-managed guest save.
 - Existing localStorage progress is migrated key-by-key only when the matching cloud key is empty. Existing cloud data takes precedence, preventing an older browser copy from overwriting account progress.
-- The storage adapter routes game reads/writes through `SDK.data` after initialization and falls back to browser localStorage when the SDK/Data Module is unavailable or a write fails.
-- Coverage added for legacy migration, cloud conflict handling, future shop writes and a Chromium browser simulation.
+- The storage adapter routes game reads/writes exclusively through `SDK.data` after successful activation; it never silently falls back to stale local values while cloud storage is active. If SDK initialization or Data Module activation fails, browser-local storage remains available.
+- Coverage added for legacy migration, cloud conflict handling, future shop writes and a Chromium browser simulation. The adapter now activates cloud storage only after a complete migration pass, and retains local mode if the Data Module is disabled or throws during migration.
 - Release gate: enable the Data Module in CrazyGames submission settings and validate save/restore in the platform QA Tool; automated tests do not replace platform verification.
