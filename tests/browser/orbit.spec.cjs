@@ -10,6 +10,15 @@ async function openGame(page) {
   await expect(page.locator('#homeScreen')).toHaveClass(/active/);
 }
 
+test('font requests use early preconnects and a display-swap stylesheet', async ({ page }) => {
+  await openGame(page);
+  await expect(page.locator('link[rel="preconnect"][href="https://fonts.googleapis.com"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="preconnect"][href="https://fonts.gstatic.com"][crossorigin]')).toHaveCount(1);
+  await expect(page.locator('link[rel="stylesheet"][href*="fonts.googleapis.com/css2"]')).toHaveAttribute('href', /display=swap/);
+  const localStyles = await page.locator('link[rel="stylesheet"][href="styles.css"]').count();
+  expect(localStyles).toBe(1);
+});
+
 test('loads canvas and starts a playable run without JavaScript errors', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
