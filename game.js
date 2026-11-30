@@ -2,14 +2,14 @@
 let platformData=null;
 const localStorage=new Proxy(window.localStorage,{
 get(target,key){
-if(key==='getItem')return name=>{try{return platformData?.getItem(name)??target.getItem(name)}catch{return target.getItem(name)}};
-if(key==='setItem')return (name,value)=>{try{if(platformData){platformData.setItem(name,String(value));return}}catch(error){console.warn('CrazyGames save write failed; using local fallback',error)}target.setItem(name,String(value))};
-if(key==='removeItem')return name=>{try{if(platformData){platformData.removeItem(name);return}}catch(error){console.warn('CrazyGames save removal failed',error)}target.removeItem(name)};
-if(typeof key==='string'&&!['length','key','clear'].includes(key)){try{const value=platformData?.getItem(key);if(value!==null&&value!==undefined)return value}catch{}if(Reflect.has(target,key))return Reflect.get(target,key,target);return target.getItem(key)}
+if(key==='getItem')return name=>{try{return platformData?platformData.getItem(name):target.getItem(name)}catch(error){console.warn('CrazyGames save read failed',error);return null}};
+if(key==='setItem')return (name,value)=>{if(platformData){try{platformData.setItem(name,String(value))}catch(error){console.warn('CrazyGames save write failed',error)}return}target.setItem(name,String(value))};
+if(key==='removeItem')return name=>{if(platformData){try{platformData.removeItem(name)}catch(error){console.warn('CrazyGames save removal failed',error)}return}target.removeItem(name)};
+if(typeof key==='string'&&!['length','key','clear'].includes(key)){if(platformData){try{return platformData.getItem(key)}catch(error){console.warn('CrazyGames save read failed',error);return null}}if(Reflect.has(target,key))return Reflect.get(target,key,target);return target.getItem(key)}
 return Reflect.get(target,key,target);
 },
 set(target,key,value){
-if(typeof key==='string'){try{if(platformData){platformData.setItem(key,String(value));return true}}catch(error){console.warn('CrazyGames save write failed; using local fallback',error)}target.setItem(key,String(value));return true}
+if(typeof key==='string'){if(platformData){try{platformData.setItem(key,String(value))}catch(error){console.warn('CrazyGames save write failed',error)}return true}target.setItem(key,String(value));return true}
 return Reflect.set(target,key,value,target);
 }
 });
