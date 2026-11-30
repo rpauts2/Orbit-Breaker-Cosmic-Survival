@@ -55,3 +55,13 @@ This is a scripted-controller estimate, not a prediction of average human perfor
 ## Limits
 
 The simulation uses a mocked DOM/canvas, fixed 1280×720 viewport, deterministic random seeds and a 30 Hz update step. The controller reads the game's obstacle and pickup state directly, so it is a controlled feasibility benchmark rather than a human-play test. It does not replace browser testing, mobile touch testing, CrazyGames SDK validation or playtesting with real players.
+
+
+## First-minute tuning follow-up (30 Nov 2026)
+- Increased the first obstacle delay to 1.05 seconds and initial collision grace to 1.5 seconds.
+- Endless movement acceleration is now 0.009 rad/s per elapsed second (previously 0.012); campaign acceleration is 0.0075 (previously 0.009). Both retain the 2.85 rad/s cap.
+- The base obstacle interval begins at 1.32 seconds and decays by 0.0055 seconds per second, with 0.90–1.12 random variation and a 0.72-second minimum.
+- Deterministic 12-seed sector simulation after the change: sectors 1–6 cleared 12/12; sector 7 cleared 11/12; sectors 8–11 cleared 12/12; sector 12 cleared 11/12. Every sector exceeded the 75% scripted-clear gate.
+- Final-sector economy simulation: 27/30 clears and 22.93 average credits per attempt. This is a scripted controller benchmark, not a human retention or difficulty estimate.
+- Full syntax, Node, simulation and 15-test Chromium run passed on commit `7b11746`; the follow-up mobile navigation test passed as part of a 16/16 Chromium run on `1677685`.
+- The source audit does not replace CrazyGames Preview or tests on physical phones.
