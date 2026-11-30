@@ -18,7 +18,8 @@ Browser-first 2D physics arena fighter built with Canvas and vanilla JavaScript.
 - Three pickup weapon types: Club, Hammer and Spear, with different damage/reach profiles
 - Best-of-three match series with rewards paid once when a match ends
 - Persistent local career: coins, XP, level, wins, matches and boss victories
-- Four permanent upgrades: Heavy Hitter, Iron Body, Spring Legs and Reinforced Armor
+- Four permanent stat upgrades: Heavy Hitter, Iron Body, Spring Legs and Reinforced Armor
+- Three unlockable fighter paint cosmetics: Ember, Violet and Crimson
 - Reinforced Armor reduces incoming damage; upgrades change actual combat stats
 - Legacy v0.6 career saves are migrated on load
 - Keyboard, touch and gamepad controls, including mobile block
