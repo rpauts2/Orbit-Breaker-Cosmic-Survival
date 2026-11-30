@@ -22,7 +22,12 @@ test('original cover exporter renders and exports correctly sized artwork', asyn
     { name: 'orbit-breaker-portrait.png', width: 800, height: 1200 },
     { name: 'orbit-breaker-square.png', width: 800, height: 800 }
   ];
-  const sourceSizes = await previews.evaluateAll(images => images.map(img => ({ width: img.naturalWidth, height: img.naturalHeight })));
+  const sourceSizes = await previews.evaluateAll(images => Promise.all(images.map(async img => {
+    const svg = await (await fetch(img.src)).text();
+    const match = svg.match(/<svg[^>]*width="(\\d+)"[^>]*height="(\\d+)"/);
+    if (!match) throw new Error('Cover SVG is missing explicit pixel dimensions');
+    return { width: Number(match[1]), height: Number(match[2]) };
+  })));
   expect(sourceSizes).toEqual(expected.map(({ width, height }) => ({ width, height })));
   if (browserName !== 'chromium') return;
 
