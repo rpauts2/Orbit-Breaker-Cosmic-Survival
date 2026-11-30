@@ -13,13 +13,14 @@ function renderCareer(){if(!ui.coins)return;ui.coins.textContent=career.coins;ui
 function buy(k){const costs={power:80+career.power*65,vitality:90+career.vitality*70,mobility:85+career.mobility*65,armor:110+career.armor*80};if(career.coins<costs[k])return;career.coins-=costs[k];career[k]++;saveCareer();renderCareer();tone('buy');ui.status.textContent=k.toUpperCase()+' UPGRADED'}
 function tone(kind){if(!sound||sdkMuted)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audio)audio=new AC();if(audio.state==='suspended')audio.resume();const cfg={hit:[115,.12,'sawtooth'],punch:[190,.07,'square'],kick:[95,.13,'triangle'],jump:[330,.09,'sine'],win:[520,.25,'triangle'],ko:[65,.32,'sawtooth'],buy:[680,.08,'sine'],dodge:[270,.06,'triangle']},c=cfg[kind]||cfg.hit,o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type=c[2];o.frequency.setValueAtTime(c[0],t);o.frequency.exponentialRampToValueAtTime(Math.max(35,c[0]*.45),t+c[1]);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.075,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+c[1]);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+c[1]+.01)}catch(e){}}
 const ready=(async()=>{try{const s=window.CrazyGames&&window.CrazyGames.SDK;if(!s)return null;await s.init();if(s.environment==='disabled')return null;sdk=s;if(s.data){const raw=s.data.getItem(SAVE);if(raw){const d=JSON.parse(raw);for(const k in career)if(Number.isFinite(d[k]))career[k]=Math.max(0,Math.floor(d[k]));career.level=Math.max(1,career.level)}else s.data.setItem(SAVE,JSON.stringify(career))}if(s.game&&s.game.settings)sdkMuted=!!s.game.settings.muteAudio;if(s.game&&s.game.addSettingsChangeListener)s.game.addSettingsChangeListener(v=>sdkMuted=!!v.muteAudio);renderCareer();return s}catch(e){console.warn('SDK init failed',e);return null}})();
-let W=960,H=600,dpr=1,last=0,raf=0,active=false,hitStop=0,shake=0,player,enemy,arena=arenas[0],roundWins=0,roundLosses=0,round=1,particles=[],keys=new Set(),padOld=[];
+let W=960,H=600,dpr=1,last=0,raf=0,active=false,hitStop=0,shake=0,player,enemy,arena,roundWins=0,roundLosses=0,round=1,particles=[],keys=new Set(),padOld=[];
 const arenas=[
 {name:'SCRAPYARD',sky:['#253447','#121b2b'],floor:'#394452',hazards:[{x:.47,w:.07,type:'crusher'}],accent:'#ffb45c'},
 {name:'FURNACE',sky:['#422b32','#1c1824'],floor:'#49343a',hazards:[{x:.25,w:.09,type:'fire'},{x:.68,w:.09,type:'fire'}],accent:'#ff7147'},
 {name:'ROOFTOP',sky:['#26324d','#111a30'],floor:'#39435c',hazards:[{x:.0,w:.045,type:'edge'},{x:.955,w:.045,type:'edge'}],accent:'#73d9d3'},
 {name:'ICE WORKS',sky:['#244354','#142536'],floor:'#3c5968',hazards:[{x:.43,w:.14,type:'ice'}],accent:'#9de9ff'}
 ];
+arena=arenas[0];
 const palettes=['#55ddd5','#ffbd59','#bb91ff','#ff718b'];
 function resize(){const r=canvas.getBoundingClientRect();W=Math.max(320,r.width);H=Math.max(420,r.height);dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
 window.addEventListener('resize',resize);resize();
