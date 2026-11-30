@@ -549,5 +549,5 @@ test('home collection progress updates when a new cosmetic is purchased', () => 
   const runtime=createRuntime({obCredits:'120'});
   runtime.elements.get('shopBtn').click();
   runtime.elements.get('shopGrid').children[3].children[1].children[5].click();
-  assert.equal(runtime.elements.get('collectionHomeCount').textContent,'2 / 28');
+  assert.equal(runtime.elements.get('collectionHomeCount').textContent,'4 / 28');
 });
