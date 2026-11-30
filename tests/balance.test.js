@@ -101,3 +101,40 @@ test('cosmetic marketplace has balanced price ladders and free starter equipment
   }
   assert.match(source, /'obOwnedTrails','obTrailSkin','obOwnedReactors','obReactorSkin'/);
 });
+
+
+test('market collections define seven unique full sets with one-time credit rewards', () => {
+  const match=source.match(/const collections=(\[[\s\S]*?\]);/);
+  assert.ok(match,'collection catalog should exist');
+  const sets=Function('return '+match[1])();
+  assert.equal(sets.length,7);
+  assert.equal(new Set(sets.map(set=>set.id)).size,7);
+  for(const set of sets){
+    assert.equal(set.items.length,4);
+    assert.equal(new Set(set.items).size,4);
+    assert.ok(set.reward>=100&&set.reward<=160);
+    assert.ok(set.name&&set.detail);
+  }
+  assert.match(source,/function claimCollectionRewards\(\)/);
+  assert.match(source,/obCollectionClaims/);
+  assert.match(source,/'obCollectionClaims','obSeasonClaims'/,'collection claims must sync through cloud saves');
+});
+
+test('seasonal market rotates four themed drops and persists completion claims', () => {
+  const match=source.match(/const seasonalCycles=(\[[\s\S]*?\]);/);
+  assert.ok(match,'seasonal drop rotation should exist');
+  const seasons=Function('return '+match[1])();
+  assert.equal(seasons.length,4);
+  assert.equal(new Set(seasons.map(item=>item.name)).size,4);
+  assert.match(source,/function seasonalRotation\(date=new Date\(\)\)/);
+  assert.match(source,/Math\.floor\(item\.cost\*\.8\)/,'seasonal items receive a 20% discount');
+  assert.match(source,/function claimSeasonalReward\(season\)/);
+  assert.match(source,/localStorage\.obSeasonClaims/);
+  assert.match(source,/seasonalOwned\(season\)===3/,'all three seasonal cosmetics are required for the completion reward');
+});
+
+test('market item rarity is displayed as a cosmetic-only classification', () => {
+  assert.match(source,/function rarityFor\(item\)/);
+  for(const rarity of ['COMMON','UNCOMMON','RARE','EPIC','LEGENDARY']) assert.ok(source.includes("'"+rarity+"'"));
+  assert.match(source,/item-rarity/);
+});
