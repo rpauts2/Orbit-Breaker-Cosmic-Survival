@@ -233,7 +233,7 @@ test('pause, resume and return-to-menu transitions execute cleanly', () => {
 
 test('switching orbits does not grant repeatable collision invulnerability', () => {
   assert.doesNotMatch(source, /state\.invuln\s*=\s*Math\.max\(state\.invuln\s*,\s*\.12\)/);
-  assert.match(source, /state\.invuln=1\.2/);
+  assert.match(source, /state\.invuln=1\.5/);
 });
 
 test('hazard collision width follows the visible obstacle type and size', () => {
