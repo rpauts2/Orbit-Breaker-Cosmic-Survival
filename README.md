@@ -13,8 +13,8 @@ Open `index.html` through a local HTTP server or host the repository with GitHub
 ## Current build
 
 - Lightweight Canvas 2D rendering; no external game engine or runtime dependencies.
-- Responsive desktop landscape and mobile portrait/landscape layouts.
-- Endless survival loop with escalating orbital speed and hazard density.
+- Responsive desktop landscape and mobile portrait/landscape layouts, including a compact six-action phone hangar layout and browser zoom support.
+- Endless survival loop with a tuned first-minute speed ramp, readable obstacle cadence and escalating late-run pressure.
 - 12 handcrafted sector trials with progressive objectives and persistent unlocks.
 - Boss Rush endgame mode: three original boss-wave silhouettes, nine telegraphed strikes and nine safe-side reactor cores to collect in an 84-second gauntlet.
 - Earnable hangar cosmetics: twelve original ship signatures purchased with collected credits.
@@ -27,6 +27,7 @@ Open `index.html` through a local HTTP server or host the repository with GitHub
 - Reactor Zero final-sector boss: a unique reactor crown and three alternating-lane strikes, each telegraphed before becoming dangerous.
 - Local best score, run count and earned shard credits, migrated into CrazyGames Data Module when the platform SDK is available.
 - CrazyGames cloud saves for credits, ship ownership/selection, pilot XP, achievements, sector unlocks, best scores, daily contracts and visit streaks; legacy browser saves are migrated only when the corresponding cloud key is empty.
+- Non-blocking first-run orbit-switching and shard-collection hints.
 - Pause/resume, visibility pause and restart flow.
 - CrazyGames HTML5 SDK v3 initialization, gameplay lifecycle calls, Data Module cloud saves and guarded midgame-ad integration. CrazyGames leaderboard score submission is wired behind an invitation/key gate; local builds never send scores without a valid portal key.
 - Local browser fallback when CrazyGames SDK is unavailable.
@@ -44,6 +45,16 @@ python -m http.server 8000
 
 Then open `http://localhost:8000`.
 
+To create the minimal CrazyGames upload archive after the checks pass, run:
+
+```bash
+npm run check
+npm test
+npm run build:release
+```
+
+The release builder requires Python 3 and writes `dist/orbit-breaker-crazygames.zip` plus `dist/release-manifest.json`. GitHub Actions runs the same builder after Chromium browser tests pass and stores both files as a downloadable 14-day Actions artifact. The archive contains only the five referenced runtime files; it excludes tests, documentation, cover masters and developer tools.
+
 To export store covers, open `tools/export-covers.html` from the downloaded project in a browser and download the three PNG files. The exporter rasterizes the original SVG artwork at the exact required dimensions.
 
 The CrazyGames SDK recognizes localhost as its local development environment. Ads are simulated/disabled there; final ad behaviour must be checked in the CrazyGames preview tool.
@@ -53,6 +64,8 @@ The CrazyGames SDK recognizes localhost as its local development environment. Ad
 - `index.html` — game shell and CrazyGames SDK loader.
 - `styles.css` — responsive UI and visual theme.
 - `game.js` — rendering, game loop, input, progression, persistence and SDK adapter.
+- `leaderboard-config.js` — empty-by-default CrazyGames leaderboard key configuration.
+- `tools/build-release.py` — validated minimal upload ZIP builder.
 - `CRAZYGAMES_SUBMISSION.md` — submission metadata and QA checklist.
 - `SUBMISSION_READINESS.md` — measured source footprint, automated QA status and remaining release gates.
 - `assets/` — original vector artwork and store artwork sources.
@@ -66,7 +79,7 @@ Official docs: https://docs.crazygames.com/sdk/intro/
 
 ## Status
 
-Automated syntax, runtime, simulation and Chromium browser checks pass on the current main branch. CrazyGames Preview, Data Module save/restore verification in the CrazyGames QA Tool, physical-device testing and final upload verification remain required before submission.
+Automated syntax, runtime, balance, deterministic simulation and 17 Chromium browser checks passed on commit `0e4aced`. Release packaging is now automated in GitHub Actions; the packaging artifact is built only after all browser tests pass. CrazyGames Preview, Data Module save/restore verification in the CrazyGames QA Tool, physical-device testing and final upload verification remain required before submission.
 
 ### CrazyGames cloud saves
 
