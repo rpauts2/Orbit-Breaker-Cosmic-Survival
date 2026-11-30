@@ -12,17 +12,24 @@ async function openGame(page) {
   await expect(page.locator('#homeScreen')).toHaveClass(/active/);
 }
 
-test('original cover exporter downloads correctly sized PNG artwork', async ({ page, browserName }) => {
+test('original cover exporter renders and exports correctly sized artwork', async ({ page, browserName }) => {
   await page.goto('/tools/export-covers.html');
-  const buttons = page.getByRole('button', { name: 'DOWNLOAD PNG' });
-  await expect(buttons).toHaveCount(3);
+  const previews = page.locator('.card img');
+  await expect(previews).toHaveCount(3);
+  await page.waitForFunction(() => Array.from(document.querySelectorAll('.card img')).every(img => img.complete && img.naturalWidth > 0));
   const expected = [
     { name: 'orbit-breaker-landscape.png', width: 1920, height: 1080 },
     { name: 'orbit-breaker-portrait.png', width: 800, height: 1200 },
     { name: 'orbit-breaker-square.png', width: 800, height: 800 }
   ];
+  const sourceSizes = await previews.evaluateAll(images => images.map(img => ({ width: img.naturalWidth, height: img.naturalHeight })));
+  expect(sourceSizes).toEqual(expected.map(({ width, height }) => ({ width, height })));
+  if (browserName !== 'chromium') return;
+
+  const buttons = page.getByRole('button', { name: 'DOWNLOAD PNG' });
+  await expect(buttons).toHaveCount(3);
   const outputDir = path.join(process.cwd(), 'dist', 'covers');
-  if (browserName === 'chromium') await fs.mkdir(outputDir, { recursive: true });
+  await fs.mkdir(outputDir, { recursive: true });
   for (let i = 0; i < expected.length; i++) {
     const [download] = await Promise.all([
       page.waitForEvent('download'),
@@ -35,7 +42,7 @@ test('original cover exporter downloads correctly sized PNG artwork', async ({ p
     expect(png.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))).toBe(true);
     expect(png.readUInt32BE(16)).toBe(spec.width);
     expect(png.readUInt32BE(20)).toBe(spec.height);
-    if (browserName === 'chromium') await download.saveAs(path.join(outputDir, spec.name));
+    await download.saveAs(path.join(outputDir, spec.name));
   }
 });
 
