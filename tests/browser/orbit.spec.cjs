@@ -135,7 +135,7 @@ test('CrazyGames cloud save restores cloud progress and migrates legacy local pr
   expect(pageErrors).toEqual([]);
 });
 
-test('Boss Rush entry starts the dedicated nine-core mode in Chromium', async ({ page }) => {
+test('Boss Rush entry starts the dedicated nine-core mode', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   await openGame(page);
