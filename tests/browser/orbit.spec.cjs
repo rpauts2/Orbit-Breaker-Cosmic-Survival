@@ -103,12 +103,12 @@ test('CrazyGames cloud save restores cloud progress and migrates legacy local pr
       return route.fulfill({
         status: 200,
         contentType: 'application/javascript',
-        body: \`window.CrazyGames={SDK:{environment:"preview",init:async()=>{},game:{},data:{
-          getItem:key=>localStorage.getItem("cg:"+key),
-          setItem:(key,value)=>localStorage.setItem("cg:"+key,String(value)),
-          removeItem:key=>localStorage.removeItem("cg:"+key)
-        }}};\`
+        body: "window.CrazyGames={SDK:{environment:'preview',init:async()=>{},game:{},data:{getItem:key=>localStorage.getItem('cg:'+key),setItem:(key,value)=>localStorage.setItem('cg:'+key,String(value)),removeItem:key=>localStorage.removeItem('cg:'+key)}}};"
       });
+    }
+    return route.continue();
+  });
+
     }
     return route.continue();
   });  const pageErrors = [];
