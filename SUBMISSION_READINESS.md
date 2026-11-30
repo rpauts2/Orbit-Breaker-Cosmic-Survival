@@ -1,8 +1,8 @@
 # CrazyGames submission readiness audit
 
 **Audit date:** 2026-11-30  
-**Source snapshot:** `0e4aced`  
-**Latest fully green browser run:** `0e4aced` (17/17 Chromium browser tests)
+**Source snapshot:** `e2ea6d5`  
+**Latest fully green browser run:** `e2ea6d5` (17/17 Chromium browser tests)
 
 ## Confirmed automatically
 
@@ -21,10 +21,10 @@
 
 The Git tree snapshot contains **22 tracked files totaling 242,873 bytes** (about 237 KiB), including source, tests, documentation, three cover masters and the cover exporter.
 
-The minimal runtime set referenced by the page totals **84,984 bytes** before compression:
+The minimal runtime set referenced by the page totals **84,986 bytes** before compression:
 - `index.html`: 8,001 bytes
 - `styles.css`: 18,497 bytes
-- `game.js`: 57,635 bytes
+- `game.js`: 57,637 bytes
 - `leaderboard-config.js`: 230 bytes
 - `assets/orbit-breaker-icon.svg`: 621 bytes
 
@@ -36,14 +36,14 @@ The repository payload is therefore very small relative to CrazyGames' documente
 
 ## Release ZIP verification
 
-The packaging workflow completed successfully in GitHub Actions run [46370408226](https://github.com/rpauts2/Orbit-Breaker-Cosmic-Survival/actions/runs/46370408226) on commit `b1340ce`.
+The latest packaging workflow completed successfully in GitHub Actions run [46370733799](https://github.com/rpauts2/Orbit-Breaker-Cosmic-Survival/actions/runs/46370733799) on commit `e2ea6d5`.
 
 - ZIP file: `orbit-breaker-crazygames.zip`
-- Compressed ZIP size: **24,738 bytes**
-- Uncompressed runtime files: **84,984 bytes**
-- GitHub Actions artifact payload: **25,378 bytes** (ZIP plus manifest)
+- Compressed ZIP size: **24,739 bytes**
+- Uncompressed runtime files: **84,986 bytes**
+- GitHub Actions artifact payload: **25,379 bytes** (ZIP plus manifest)
 - Included files: the five-file runtime allowlist above; no tests, documentation, cover masters or developer tools.
-- ZIP SHA-256: `53a64598b937bfb214597c5d02ee076c0930607112330055f26b86e517af9b35`
+- ZIP SHA-256: `3d423fb9299196d3fb19ca1c3423c7e29b1984e3339f937af91af50f86a932f6`
 - Actions artifact expires **14 Dec 2026**.
 
 The ZIP was opened again by the builder, its CRC was checked, and its archive entry list was compared against the exact allowlist. This verifies package structure and integrity, but not CrazyGames portal acceptance or first-download CDN measurements.
