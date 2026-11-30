@@ -1,12 +1,14 @@
 # CrazyGames submission readiness audit
 
-**Audit date:** 2026-11-29  
-**Audited commit:** `2ce7b522868c5cfb54a5a8f2e12452661ed28dd2`
+**Audit date:** 2026-11-30  
+**Source snapshot:** `c82efd7`  
+**Latest fully green browser run:** `1677685` (16/16 Chromium browser tests)
 
 ## Confirmed automatically
 
 - GitHub Actions completed successfully for the audited commit: JavaScript syntax check, Node test suite, and Playwright browser suite in Chromium.
-- Automated browser coverage includes start/restart, pause/resume, keyboard and pointer input, menus, hangar purchases, mobile-sized viewports, landscape layout, resize during play, and HiDPI canvas limits.
+- Automated browser coverage includes start/restart, pause/resume, keyboard and pointer input, menus, hangar purchases, CrazyGames cloud-save migration and purchase persistence, boss-rush entry, mobile-sized viewports, small-screen menu visibility, landscape layout, resize during play, and HiDPI canvas limits.
+- The first-minute speed and obstacle cadence are covered by deterministic tests; all 12 sector simulations met the 75% scripted-clear threshold after the latest tuning.
 - Runtime tests cover obstacle collision windows, particle and entity bounds, storage validation, ship rendering, hidden-tab suspension, and SDK audio-mute precedence.
 - CrazyGames SDK v3 initialization is awaited before SDK calls.
 - Gameplay start/stop calls are wired to actual play, pause, resume, and run-end transitions.
@@ -16,17 +18,20 @@
 
 ## Source footprint snapshot
 
-The Git tree contains **19 tracked files totaling 139,961 bytes** (about 137 KiB), including tests, documentation, cover masters, and the cover exporter.
+The Git tree snapshot contains **22 tracked files totaling 242,873 bytes** (about 237 KiB), including source, tests, documentation, three cover masters and the cover exporter.
 
-The core runtime files currently total **38,526 bytes**:
-- `index.html`: 5,161 bytes
-- `styles.css`: 10,029 bytes
-- `game.js`: 22,715 bytes
+The minimal runtime set referenced by the page totals **84,843 bytes** before compression:
+- `index.html`: 7,680 bytes
+- `styles.css`: 18,677 bytes
+- `game.js`: 57,635 bytes
+- `leaderboard-config.js`: 230 bytes
 - `assets/orbit-breaker-icon.svg`: 621 bytes
 
-This is a repository-source snapshot, **not** a measured upload ZIP or a complete network-transfer measurement. The page also loads the CrazyGames SDK and Google Fonts from their CDNs, so their transfer sizes are not included above.
+The three SVG cover masters add another **26,199 bytes**, but are not referenced by the gameplay page. Tests, reports, documentation and the cover-export tool should be excluded from a production upload unless the portal workflow explicitly requires them.
 
-CrazyGames currently documents a maximum total game size of 250 MB, an initial download limit of 50 MB, and a 20 MB initial-download threshold for mobile-homepage eligibility. The platform also limits the game to 1,500 files. The source footprint is comfortably small, but the final uploaded package and actual first-download measurement still need to be checked in the Developer Portal.
+These are Git-tree source byte counts, **not** a measured ZIP, gzip/Brotli transfer, or a full network-transfer measurement. The page also loads the CrazyGames SDK and Google Fonts from their CDNs, so their transfer sizes and availability are not included.
+
+The repository payload is therefore very small relative to CrazyGames' documented size ceilings, but the final ZIP structure and Developer Portal first-download measurement remain release gates.
 
 ## Manual release gates — still open
 
@@ -47,6 +52,7 @@ CrazyGames currently documents a maximum total game size of 250 MB, an initial d
 
 ## Release status
 
-**Automated repository checks: passed.**  
+**Automated repository checks: passed on the recorded green commits.**  
+**Current mobile viewport/zoom regression run: pending at snapshot time.**  
 **CrazyGames Preview and physical-device QA: not yet performed.**  
 Do not treat this repository as submitted or approved until the open manual release gates have been completed.
