@@ -128,3 +128,11 @@ A premium-feeling, readable orbital arcade game: one-button movement, two orbit 
 - First hint teaches orbit switching; the next explains dodging hazards and collecting cyan shards.
 - Hints disappear after the first shard or a short timeout and are remembered through the save system, including CrazyGames Data Module.
 - Boss Rush skips the introductory hints. A Chromium test verifies the first two guidance states while gameplay remains active.
+
+
+## First-minute difficulty tuning (30 Nov 2026)
+- Increased the opening hazard delay from 0.75 to 1.05 seconds and initial protection from 1.2 to 1.5 seconds, giving the first orbit-switch lesson room to register before the first serious collision window.
+- Replaced the steep early spawn curve with a gentler interval: 1.32 seconds at the start, reducing by 0.0055 seconds per elapsed second, with random variation narrowed to 0.90–1.12 and a 0.72-second hard floor.
+- At 60 seconds, Endless Survival now targets roughly one obstacle spawn per second instead of collapsing toward the previous 0.56-second floor.
+- Reduced angular speed acceleration from 0.012 to 0.009 rad/s per second in Endless, and from 0.009 to 0.0075 in campaign sectors; the 2.85 rad/s cap remains.
+- Added deterministic checks for opening and 60-second spawn intervals, late-sector minimum pressure, speed progression and the speed cap. These are balance guardrails, not substitutes for player analytics.
