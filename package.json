@@ -5,7 +5,8 @@
   "description": "Responsive orbital survival arcade game for CrazyGames",
   "scripts": {
     "test": "node --test",
-    "check": "node --check game.js"
+    "check": "node --check game.js",
+    "build:release": "python tools/build-release.py"
   },
   "engines": {
     "node": ">=20"
