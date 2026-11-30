@@ -102,7 +102,7 @@ test('CrazyGames cloud save restores cloud progress and migrates legacy local pr
       return route.fulfill({
         status: 200,
         contentType: 'application/javascript',
-        body: "window.__orbitCloud=new Map([['obCredits','100']]);window.CrazyGames={SDK:{environment:'preview',init:async()=>{},game:{},data:{getItem:key=>window.__orbitCloud.has(key)?window.__orbitCloud.get(key):null,setItem:(key,value)=>window.__orbitCloud.set(key,String(value)),removeItem:key=>window.__orbitCloud.delete(key)}}};"
+        body: "const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');window.__orbitCloud=new Map([['obCredits','100'],['obDailyLastVisit',today]]);window.CrazyGames={SDK:{environment:'preview',init:async()=>{},game:{},data:{getItem:key=>window.__orbitCloud.has(key)?window.__orbitCloud.get(key):null,setItem:(key,value)=>window.__orbitCloud.set(key,String(value)),removeItem:key=>window.__orbitCloud.delete(key)}}};"
       });
     }
     return route.continue();
