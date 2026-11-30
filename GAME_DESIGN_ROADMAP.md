@@ -121,3 +121,10 @@ A premium-feeling, readable orbital arcade game: one-button movement, two orbit 
 - The storage adapter routes game reads/writes exclusively through `SDK.data` after successful activation; it never silently falls back to stale local values while cloud storage is active. If SDK initialization or Data Module activation fails, browser-local storage remains available.
 - Coverage added for legacy migration, cloud conflict handling, future shop writes and a Chromium browser simulation. The adapter now activates cloud storage only after a complete migration pass, and retains local mode if the Data Module is disabled or throws during migration.
 - Release gate: enable the Data Module in CrazyGames submission settings and validate save/restore in the platform QA Tool; automated tests do not replace platform verification.
+
+
+## First-flight onboarding package (30 Nov 2026)
+- Added non-blocking, first-run gameplay hints directly in the HUD rather than a forced tutorial screen.
+- First hint teaches orbit switching; the next explains dodging hazards and collecting cyan shards.
+- Hints disappear after the first shard or a short timeout and are remembered through the save system, including CrazyGames Data Module.
+- Boss Rush skips the introductory hints. A Chromium test verifies the first two guidance states while gameplay remains active.
