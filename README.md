@@ -9,10 +9,11 @@ python -m http.server 8000
 ```
 Then open http://localhost:8000.
 
-## Prototype 0.1
+## Prototype 0.2
 - Procedurally simulated articulated fighters using Verlet integration and distance constraints
 - Keyboard and touch controls
-- Punches and kicks with hit detection, knockback, stun and impact particles
+- Timed punch and kick attacks with hand/foot contact checks, knockback, stun and impact particles
+- Hold G to block; a successful block reduces incoming damage
 - Simple opponent AI
 - Health bars, match result and rematch loop
 - Responsive arena layout
@@ -22,12 +23,13 @@ Then open http://localhost:8000.
 - W / Up / Space: jump
 - J: punch
 - K: kick
+- Hold G: block
 
 ## Current limitations
-This is the first playable combat slice, not the finished game. The physics are a lightweight custom ragdoll approximation; joint limits, proper limb collision, weapon handling, advanced recovery, content progression, audio and CrazyGames SDK integration are not implemented yet.
+This is the first playable combat slice, not the finished game. The physics are a lightweight custom ragdoll approximation; advanced joint-angle limits, weapon handling, full get-up/recovery animation, content progression, audio and CrazyGames SDK integration are not implemented yet.
 
 ## Next milestones
-1. Tune movement, hit feel and recovery; add proper collision and joint limits.
+1. Tune movement, stability, hit feel and recovery; improve joint limits and collision.
 2. Add block, grab, throw and weapon pickup.
 3. Build enemy archetypes and arena hazards.
 4. Add career progression, equipment and shop.
