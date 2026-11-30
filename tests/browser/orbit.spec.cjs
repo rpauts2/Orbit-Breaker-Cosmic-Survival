@@ -28,6 +28,17 @@ test('loads canvas and starts a playable run without JavaScript errors', async (
   expect(pageErrors).toEqual([]);
 });
 
+test('first run teaches orbit switching and shard collection without blocking gameplay', async ({ page }) => {
+  await openGame(page);
+  await page.locator('#playBtn').click();
+  const hint = page.locator('#tutorialHint');
+  await expect(hint).toBeVisible();
+  await expect(hint).toHaveText('TAP / CLICK / SPACE TO SWITCH ORBITS');
+  await page.keyboard.press('Space');
+  await expect(hint).toHaveText('DODGE HAZARDS · COLLECT CYAN SHARDS');
+  await expect(page.locator('#hudScreen')).toHaveClass(/active/);
+});
+
 test('pointer and touch input switch the active orbit', async ({ page }) => {
   await openGame(page);
   await page.locator('#playBtn').click();
