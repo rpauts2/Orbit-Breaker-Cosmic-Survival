@@ -99,3 +99,12 @@ button{-webkit-tap-highlight-color:transparent}
   .orbit-legend{bottom:60px}
   .bottom-note{bottom:30px}
 }
+
+
+/* Release polish: keyboard focus, motion preference and phone safe areas. */
+:where(button,a,[role="button"]):focus-visible{outline:2px solid #5df5ee;outline-offset:3px;box-shadow:0 0 0 4px #5df5ee22}
+button:active:not(:disabled){transform:translateY(1px);filter:brightness(.94)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@supports(height:100dvh){html,body,#app{height:100dvh}}
+@supports(padding:max(0px)){.topbar{padding-top:env(safe-area-inset-top)}.footer{padding-bottom:env(safe-area-inset-bottom)}}
+@media(max-width:380px){.hud-right{gap:5px}.hud-right>span{font-size:7px;letter-spacing:.35px}.pulse-btn{padding:6px 6px;font-size:7px;letter-spacing:.35px}.tutorial-hint{top:145px;max-width:90vw;font-size:7px}}
