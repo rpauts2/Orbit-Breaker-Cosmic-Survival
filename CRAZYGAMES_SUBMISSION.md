@@ -1,5 +1,17 @@
 # CrazyGames submission pack
 
+## Minimal runtime upload contents
+
+For the game ZIP, keep `index.html` at the archive root and include only these referenced runtime files:
+
+- `index.html`
+- `game.js`
+- `styles.css`
+- `leaderboard-config.js`
+- `assets/orbit-breaker-icon.svg`
+
+Do not include the `tests/`, `tools/`, documentation files, or `assets/covers/` in the gameplay ZIP. The three cover SVG masters are for separately exporting store artwork; they are not requested by the running page. This five-file set is currently about 85 KB uncompressed, excluding CrazyGames SDK and Google Fonts CDN transfers. Recheck the archive and first-download size in the Developer Portal after packaging.
+
 ## Listing metadata
 
 - **Game title:** Orbit Breaker: Cosmic Survival
