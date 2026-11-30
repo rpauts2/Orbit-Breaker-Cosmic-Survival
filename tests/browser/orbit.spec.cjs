@@ -86,16 +86,15 @@ test('CrazyGames cloud save restores cloud progress and migrates legacy local pr
     localStorage.setItem('obOwnedSkins', '["cyan"]');
     localStorage.setItem('obShipSkin', 'cyan');
     localStorage.setItem('cg:obCredits', '100');
-    window.CrazyGames={SDK:{environment:'preview',init:async()=>{},game:{},data:{
-      getItem:key=>localStorage.getItem('cg:'+key),
-      setItem:(key,value)=>localStorage.setItem('cg:'+key,String(value)),
-      removeItem:key=>localStorage.removeItem('cg:'+key)
-    }}};
   });
   await page.route('**/crazygames-sdk-v3.js', route => route.fulfill({
     status: 200,
     contentType: 'application/javascript',
-    body: ''
+    body: `window.CrazyGames={SDK:{environment:"preview",init:async()=>{},game:{},data:{
+      getItem:key=>localStorage.getItem("cg:"+key),
+      setItem:(key,value)=>localStorage.setItem("cg:"+key,String(value)),
+      removeItem:key=>localStorage.removeItem("cg:"+key)
+    }}};`
   }));
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
